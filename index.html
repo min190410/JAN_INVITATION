@@ -171,7 +171,7 @@ button{font:inherit;color:inherit}
 .rsvp{padding:0 8px}
 .rsvp h2{font-size:clamp(28px,4.6svh,36px);font-weight:700;line-height:1}
 .rsvp .lead{margin-top:10px;font-size:14px;color:var(--grey);word-break:keep-all}
-.q{margin-top:clamp(13px,2.5svh,22px)}
+.q{margin-top:clamp(17px,3.2svh,29px)}
 .q label,.q .t{display:block;font-size:13px;font-weight:600;color:var(--black);letter-spacing:.04em}
 .q .t small{font-weight:400;color:var(--grey);font-size:12px;margin-left:6px}
 .q input{width:100%;padding:clamp(6px,1.2svh,10px) 2px;font:inherit;font-size:16px;color:var(--black);caret-color:var(--red);border:0;border-bottom:1px solid var(--black);background:none;border-radius:0;outline:none}
@@ -187,7 +187,7 @@ button{font:inherit;color:inherit}
 .step .num{min-width:50px;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .step .num span{margin-left:2px;font-size:13px;font-weight:400;color:var(--grey)}
 .q.row.comp{padding-bottom:0;border-bottom:0}
-.with{margin-top:2px;padding-bottom:clamp(9px,1.6svh,13px);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500;line-height:1.35;letter-spacing:-.03em;text-align:left;white-space:nowrap;contain:inline-size}
+.with{margin-top:5px;padding-bottom:clamp(9px,1.6svh,13px);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500;line-height:1.35;letter-spacing:-.03em;text-align:left;white-space:nowrap;contain:inline-size}
 .with span{display:inline-block;padding:2px 6px;background:rgba(131,25,32,.14);color:var(--black);border-left:2px solid var(--red);border-right:2px solid var(--red)}
 .seg{display:flex;gap:6px}
 .seg label{position:relative}
@@ -197,21 +197,21 @@ button{font:inherit;color:inherit}
 .seg input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
 .err{margin-top:4px;font-size:12px;color:var(--red)}
 .err:empty{display:none}
-.consent{margin-top:clamp(16px,3svh,26px)}
+.consent{margin-top:clamp(22px,4.2svh,38px)}
 .agree{display:flex;gap:10px;align-items:center;font-size:13.5px;letter-spacing:-.01em;cursor:pointer}
 .agree input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:0;border:1px solid var(--black);border-radius:0;background:transparent;display:grid;place-items:center;cursor:pointer}
 .agree input::after{content:"";width:9px;height:5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:translateY(-1px) rotate(-45deg);opacity:0}
 .agree input:checked{background:var(--red);border-color:var(--red)}
 .agree input:checked::after{opacity:1}
 .agree input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-details{margin:6px 0 0 28px;font-size:12px;color:var(--grey)}
-details summary{display:inline-block;list-style:none;cursor:pointer;border-bottom:1px solid var(--grey);line-height:1.3}
-details summary::-webkit-details-marker{display:none}
-details dl{margin:8px 0 0;padding-left:10px;border-left:1px solid var(--red);line-height:1.75}
-details dl div{display:flex;gap:10px}
-details dt{flex:none;width:4.2em;color:var(--black);font-weight:500}
-details dd{margin:0}
-.send{margin-top:clamp(14px,2.4svh,22px);width:100%;min-height:50px;border:0;background:var(--red);color:#fff;font-size:16px;font-weight:600;letter-spacing:.2em;border-radius:3px;cursor:pointer;box-shadow:0 10px 20px rgba(131,25,32,.25)}
+.agree-row{display:flex;align-items:center;gap:10px}
+.more{flex:none;padding:0;border:0;border-bottom:1px solid var(--grey);background:none;font:inherit;font-size:12px;line-height:1.3;color:var(--grey);cursor:pointer}
+.more-box{margin:8px 0 2px 28px;padding-left:10px;border-left:1px solid var(--red);font-size:12px;line-height:1.75;color:var(--grey)}
+.more-box[hidden]{display:none}
+.more-box div{display:flex;gap:10px}
+.more-box dt{flex:none;width:4.2em;color:var(--black);font-weight:500}
+.more-box dd{margin:0}
+.send{margin-top:clamp(9px,1.5svh,13px);width:100%;min-height:50px;border:0;background:var(--red);color:#fff;font-size:16px;font-weight:600;letter-spacing:.2em;border-radius:3px;cursor:pointer;box-shadow:0 10px 20px rgba(131,25,32,.25)}
 .send:disabled{opacity:.6}
 .done{padding:40px 0 20px}
 .done[hidden],form[hidden]{display:none}
@@ -246,14 +246,15 @@ details dd{margin:0}
       </div>
       <p class="with" id="withNote"><span>함께 나누고 싶은 분과 편하게 참석하실 수 있도록 자리를 마련했습니다.</span></p>
       <div class="consent">
-        <label class="agree"><input type="checkbox" id="agree"><span>개인정보 수집·이용에 동의합니다</span></label>
-        <details><summary>자세히 보기</summary>
-          <dl>
-            <div><dt>수집 항목</dt><dd>성함, 연락처, 동반 인원</dd></div>
-            <div><dt>이용 목적</dt><dd>참석 확인 및 행사 안내</dd></div>
-            <div><dt>보유 기간</dt><dd>행사 종료 후 30일</dd></div>
-          </dl>
-        </details>
+        <div class="agree-row">
+          <label class="agree"><input type="checkbox" id="agree"><span>개인정보 수집·이용에 동의합니다</span></label>
+          <button type="button" class="more" id="more" aria-expanded="false" aria-controls="moreBox">자세히 보기</button>
+        </div>
+        <dl class="more-box" id="moreBox" hidden>
+          <div><dt>수집 항목</dt><dd>성함, 연락처, 동반 인원</dd></div>
+          <div><dt>이용 목적</dt><dd>참석 확인 및 행사 안내</dd></div>
+          <div><dt>보유 기간</dt><dd>행사 종료 후 30일</dd></div>
+        </dl>
       </div>
       <p class="err" id="e-agree"></p>
       <button class="send" id="send" type="submit">신청하기</button>
@@ -427,6 +428,10 @@ fitNote(); addEventListener("resize", fitNote);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNote);
 
 // ── 참석 신청
+$("more").addEventListener("click", () => {
+  const box = $("moreBox"), open = box.hidden;
+  box.hidden = !open; $("more").setAttribute("aria-expanded", String(open));
+});
 const form = $("form"), compCount = $("compCount");
 function setCount(n) {
   n = Math.max(0, Math.min(CONFIG.maxCompanions, n | 0));
