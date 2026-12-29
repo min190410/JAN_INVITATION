@@ -218,17 +218,17 @@ button{font:inherit;color:inherit}
 .send:disabled{opacity:.6}
 .done{padding:clamp(20px,4svh,40px) 0 10px}
 .done[hidden],form[hidden]{display:none}
-.done .big{font-size:clamp(20px,3.1svh,24px);font-weight:700;line-height:1.5;letter-spacing:-.02em;word-break:keep-all}
-.done .msg{margin-top:clamp(12px,2.2svh,18px);font-size:clamp(14px,2.05svh,15.5px);line-height:1.8;letter-spacing:-.01em;word-break:keep-all}
-.done .share{margin-top:clamp(26px,5svh,44px)}
-.done .share-note{margin-top:8px;font-size:12px;line-height:1.5;color:var(--grey);min-height:18px}
-.done .edit{display:block;margin:clamp(14px,2.6svh,22px) auto 0;padding:4px 0;border:0;border-bottom:1px solid var(--black);background:none;font:inherit;font-size:13.5px;color:var(--black);cursor:pointer}
+.done .big{font-size:clamp(22px,3.4svh,26px);font-weight:700;line-height:1.5;letter-spacing:-.02em;word-break:keep-all}
+.done .msg{margin-top:clamp(10px,2svh,16px);font-size:clamp(14px,2.05svh,15.5px);line-height:1.8;letter-spacing:-.01em;word-break:keep-all}
+.done .edit{display:block;margin-top:clamp(22px,4.2svh,36px);padding:4px 0;border:0;border-bottom:1px solid var(--black);background:none;font:inherit;font-size:13.5px;color:var(--black);cursor:pointer}
+.done .share{display:block;margin-top:clamp(14px,2.6svh,22px);padding:9px 16px;border:0;border-radius:3px;background:var(--red);color:#fff;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:.02em;cursor:pointer}
+.done .share:disabled{opacity:.6}
 .again{margin-top:22px;border:0;background:none;padding:0;text-decoration:underline;font-size:13px;color:var(--grey);cursor:pointer;min-height:44px}
 .foot{margin-top:clamp(12px,2.2svh,20px);padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--grey);line-height:1.7}
 </style>
 <section class="page" id="rsvp">
   <div class="onred rsvp">
-    <h2>참석 신청</h2>
+    <h2 id="rsvpTitle">참석 신청</h2>
 
     <form id="form" novalidate>
       <div class="q">
@@ -269,10 +269,9 @@ button{font:inherit;color:inherit}
 
     <div class="done" id="done" hidden tabindex="-1">
       <p class="big" id="doneMsg"></p>
-      <p class="msg">편안하고 뜻깊은 시간이 될 수 있도록 준비하겠습니다.<br>귀한 걸음에 감사드리며, 행사 당일 정중히 모시겠습니다.</p>
-      <button class="send share" id="share" type="button">함께 오시는 분께 초대장 전하기</button>
-      <p class="share-note" id="shareNote" aria-live="polite"></p>
+      <p class="msg">귀한 걸음에 감사드리며, 정성껏 준비하겠습니다.</p>
       <button class="edit" id="again" type="button">신청 내용 수정하기</button>
+      <button class="share" id="share" type="button">함께 오시는 분께 초대장 전하기</button>
     </div>
 
     <p class="foot">문의 000-0000-0000 (번호 미정)</p>
@@ -483,8 +482,8 @@ form.addEventListener("submit", async e => {
     } else {
       await new Promise(r => setTimeout(r, 500));   // 시안: 실제 저장 없이 완료 화면만 표시
     }
-    $("doneMsg").textContent = name + " 님, 함께해 주셔서 감사합니다.";
-    $("shareNote").textContent = "";
+    $("doneMsg").innerHTML = escapeHtml(name) + " 님,<br>참석 신청이 완료되었습니다.";
+    $("rsvpTitle").hidden = true;
     form.hidden = true; $("done").hidden = false; $("done").focus({ preventScroll: true });
   } catch (err) {
     setErr("e-send", "잠시 후 다시 시도해 주세요. 계속 안 되면 전화로 알려 주세요.");
@@ -518,10 +517,10 @@ async function makeCard() {
   return new File([blob], "초대장.png", { type: "image/png" });
 }
 async function shareInvite() {
-  const note = $("shareNote"), btn = $("share");
+  const btn = $("share");
   const url = location.origin + location.pathname;      // 받는 분 이름이 붙은 주소는 빼고 보낸다
   const text = "함께 가고 싶은 자리가 있어 초대장을 전합니다.\n" + url;
-  btn.disabled = true; note.textContent = "";
+  btn.disabled = true;
   try {
     const file = await makeCard();
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -532,20 +531,17 @@ async function shareInvite() {
   } catch (err) {
     if (err && err.name === "AbortError") { btn.disabled = false; return; }   // 공유 창을 그냥 닫은 경우
     // 공유 창을 쓸 수 없는 환경: 주소를 복사하고 카드 그림을 저장한다
-    let copied = false, saved = false;
-    try { await navigator.clipboard.writeText(url); copied = true; } catch (e) {}
+    try { await navigator.clipboard.writeText(url); } catch (e) {}
     try {
       const file = await makeCard(), a = document.createElement("a");
-      a.href = URL.createObjectURL(file); a.download = file.name; a.click(); saved = true;
+      a.href = URL.createObjectURL(file); a.download = file.name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch (e) {}
-    note.textContent = copied && saved ? "초대장 주소를 복사하고 카드 그림을 저장했습니다. 대화방에 붙여 넣어 주세요."
-      : saved ? "카드 그림을 저장했습니다." : copied ? "초대장 주소를 복사했습니다." : "이 화면에서는 공유할 수 없습니다. 주소를 직접 복사해 주세요.";
   }
   btn.disabled = false;
 }
 $("share").addEventListener("click", shareInvite);
-$("again").addEventListener("click", () => { $("done").hidden = true; form.hidden = false; $("name").focus(); });
+$("again").addEventListener("click", () => { $("rsvpTitle").hidden = false; $("done").hidden = true; form.hidden = false; $("name").focus(); });
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
