@@ -492,58 +492,63 @@ form.addEventListener("submit", async e => {
 });
 // ── 함께 오시는 분께 초대장 전하기: 초대장 주소와 소개 카드 그림을 함께 보낸다
 // 프로필 카드에 들어갈 내용 (여기만 고치면 카드가 바뀐다)
+// 한 줄은 [글, 종류]의 묶음: 종류 "" = 검은 글씨, "sub" = 회색 글씨, "red" = 붉은 굵은 글씨
 const PROFILE = {
+  org: "현대차증권",
   name: "정명재",
-  role: "현대차증권 · Private Banker",
-  award: { prize: "대상", title: "2025 하반기 한국경제 주관 스타워즈", note: "제도권 전문가 실전 주식 투자 대회" },
-  columns: [
-    ["경력", [[["현대차증권"], "Private Banker"], [["리드스톤투자자문", "와이씨자산운용"], "펀드매니저"]]],
-    ["활동", [[["서울경제 등"], "칼럼 기고"], [["더현대, 원베일리 등"], "세미나 출강"]]],
+  role: "Private Banker",
+  groups: [
+    ["경력", [
+      [["현대차증권", ""], ["Private Banker", "sub"]],
+      [["리드스톤투자자문 · 와이씨자산운용", ""], ["펀드매니저", "sub"]],
+    ]],
+    ["수상", [
+      [["2025년 하반기 한경 스타워즈", ""], ["대상*", "red"]],
+    ]],
+    ["활동", [
+      [["서울경제 등", ""], ["칼럼 기고", "sub"]],
+      [["더현대, 원베일리 등", ""], ["세미나 출강", "sub"]],
+    ]],
+    ["연락처", [
+      [["000-0000-0000", ""]],
+    ]],
   ],
-  phone: "000-0000-0000",
+  footnote: "* 한국경제신문 주관 국내 최고 권위의 제도권 전문가들의 실전 주식 투자 대회",
 };
 async function makeCard() {
-  const W = 1080, H = 1350, M = 108;
-  const RED = "#831920", INK = "#141414", GREY = "#77736C", LINE = "#D5D1C9", PAPER = "#FFFFFF";
+  const W = 1080, H = 1350, M = 120;
+  const RED = "#831920", BG = "#EEECE7", INK = "#141414", GREY = "#77736C", LINE = "#D5D1C9";
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
   try { await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 40px ${font}`, PROFILE.name))); } catch (e) {}
-  x.textBaseline = "alphabetic";
-  const put = (t, px, y, size, weight, color, spacing = 0, align = "left") => {
-    x.font = `${weight} ${size}px ${font}`; x.fillStyle = color; x.textAlign = align;
+  x.fillStyle = BG; x.fillRect(0, 0, W, H);
+  x.textBaseline = "alphabetic"; x.textAlign = "left";
+  const put = (t, px, y, size, weight, color, spacing = 0) => {
+    x.font = `${weight} ${size}px ${font}`; x.fillStyle = color;
     try { x.letterSpacing = spacing + "px"; } catch (e) {}
     x.fillText(t, px, y);
+    return x.measureText(t).width;
   };
-  const WHITE = "#FFFFFF", SOFT = "rgba(255,255,255,.62)";
-  // 붉은 바탕 (봉투와 같은 색)
-  x.fillStyle = RED; x.fillRect(0, 0, W, H);
-  put("PROFILE", M, 136, 21, 600, SOFT, 10);
-  x.fillStyle = "rgba(255,255,255,.3)"; x.fillRect(M, 168, W - M * 2, 2);
-  // 이름
-  put(PROFILE.name, M - 6, 400, 158, 700, WHITE, 20);
-  put(PROFILE.role, M, 472, 30, 400, SOFT, 2);
-  // 흰 종이 (편지지처럼)
-  const SX = M, SY = 572, SW = W - M * 2, SH = 630, P = 60;
-  x.save(); x.shadowColor = "rgba(30,5,8,.35)"; x.shadowBlur = 50; x.shadowOffsetY = 24;
-  x.fillStyle = PAPER; x.fillRect(SX, SY, SW, SH); x.restore();
-  // 종이 위: 수상을 가장 크게
-  put("수상", SX + P, SY + 86, 21, 600, GREY, 8);
-  put(PROFILE.award.prize, SX + P - 3, SY + 196, 92, 700, RED, 6);
-  put(PROFILE.award.title, SX + P + 232, SY + 152, 27, 600, INK, -.6);
-  put(PROFILE.award.note, SX + P + 232, SY + 194, 22, 400, GREY, -.2);
-  x.fillStyle = LINE; x.fillRect(SX + P, SY + 258, SW - P * 2, 2);
-  // 종이 위: 경력과 활동을 두 단으로
-  PROFILE.columns.forEach(([label, items], i) => {
-    const cx = SX + P + i * 396; let y = SY + 326;
-    put(label, cx, y, 21, 600, GREY, 8); y += 64;
-    for (const [lines, sub] of items) {
-      for (const t of lines) { put(t, cx, y, 28, 600, INK, -.6); y += 40; }
-      put(sub, cx, y - 2, 23, 400, GREY, 0); y += 62;
+  // 소속과 이름
+  put(PROFILE.org, M, 176, 24, 500, GREY, 3);
+  put(PROFILE.name, M - 3, 292, 84, 700, INK, 12);
+  put(PROFILE.role, M, 346, 26, 400, GREY, 2);
+  // 본문: 작은 회색 이름표 아래에 글만 놓는다
+  let y = 548;
+  for (const [label, lines] of PROFILE.groups) {
+    put(label, M, y, 20, 500, GREY, 4);
+    for (const parts of lines) {
+      y += 52; let px = M;
+      for (const [t, kind] of parts) {
+        px += kind === "red" ? put(t, px, y, 30, 700, RED, 0) : kind === "sub" ? put(t, px, y, 26, 400, GREY, 0) : put(t, px, y, 30, 500, INK, -.6);
+        px += 16;
+      }
     }
-  });
-  // 아래: 연락처
-  put("연락처", M, 1280, 21, 600, SOFT, 8);
-  put(PROFILE.phone, W - M, 1282, 32, 500, WHITE, 2, "right");
+    y += 90;
+  }
+  // 각주
+  x.fillStyle = LINE; x.fillRect(M, H - 150, W - M * 2, 2);
+  put(PROFILE.footnote, M, H - 98, 21, 400, GREY, -.3);
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   return new File([blob], "정명재 프로필.png", { type: "image/png" });
 }
