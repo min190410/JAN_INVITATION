@@ -216,10 +216,13 @@ button{font:inherit;color:inherit}
 .more-box dd{margin:0}
 .send{margin-top:clamp(9px,1.5svh,13px);width:100%;min-height:50px;border:0;background:var(--red);color:#fff;font-size:16px;font-weight:600;letter-spacing:.2em;border-radius:3px;cursor:pointer;box-shadow:0 10px 20px rgba(131,25,32,.25)}
 .send:disabled{opacity:.6}
-.done{padding:40px 0 20px}
+.done{padding:clamp(20px,4svh,40px) 0 10px}
 .done[hidden],form[hidden]{display:none}
-.done .big{font-size:clamp(22px,3.4svh,26px);font-weight:700;line-height:1.5}
-.done p+p{margin-top:12px;font-size:14px;color:var(--grey)}
+.done .big{font-size:clamp(20px,3.1svh,24px);font-weight:700;line-height:1.5;letter-spacing:-.02em;word-break:keep-all}
+.done .msg{margin-top:clamp(12px,2.2svh,18px);font-size:clamp(14px,2.05svh,15.5px);line-height:1.8;letter-spacing:-.01em;word-break:keep-all}
+.done .share{margin-top:clamp(26px,5svh,44px)}
+.done .share-note{margin-top:8px;font-size:12px;line-height:1.5;color:var(--grey);min-height:18px}
+.done .edit{display:block;margin:clamp(14px,2.6svh,22px) auto 0;padding:4px 0;border:0;border-bottom:1px solid var(--black);background:none;font:inherit;font-size:13.5px;color:var(--black);cursor:pointer}
 .again{margin-top:22px;border:0;background:none;padding:0;text-decoration:underline;font-size:13px;color:var(--grey);cursor:pointer;min-height:44px}
 .foot{margin-top:clamp(12px,2.2svh,20px);padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--grey);line-height:1.7}
 </style>
@@ -266,8 +269,10 @@ button{font:inherit;color:inherit}
 
     <div class="done" id="done" hidden tabindex="-1">
       <p class="big" id="doneMsg"></p>
-      <p id="doneSub"></p>
-      <button class="again" id="again" type="button">신청 내용 고치기</button>
+      <p class="msg">편안하고 뜻깊은 시간이 될 수 있도록 준비하겠습니다.<br>귀한 걸음에 감사드리며, 행사 당일 정중히 모시겠습니다.</p>
+      <button class="send share" id="share" type="button">함께 오시는 분께 초대장 전하기</button>
+      <p class="share-note" id="shareNote" aria-live="polite"></p>
+      <button class="edit" id="again" type="button">신청 내용 수정하기</button>
     </div>
 
     <p class="foot">문의 000-0000-0000 (번호 미정)</p>
@@ -478,8 +483,8 @@ form.addEventListener("submit", async e => {
     } else {
       await new Promise(r => setTimeout(r, 500));   // 시안: 실제 저장 없이 완료 화면만 표시
     }
-    $("doneMsg").innerHTML = escapeHtml(name) + " 님,<br>자리를 준비해 두겠습니다.";
-    $("doneSub").textContent = companions ? "함께 오시는 " + companions + "분의 자리도 마련하겠습니다." : "행사 당일에 뵙겠습니다.";
+    $("doneMsg").textContent = name + " 님, 함께해 주셔서 감사합니다.";
+    $("shareNote").textContent = "";
     form.hidden = true; $("done").hidden = false; $("done").focus({ preventScroll: true });
   } catch (err) {
     setErr("e-send", "잠시 후 다시 시도해 주세요. 계속 안 되면 전화로 알려 주세요.");
@@ -487,6 +492,59 @@ form.addEventListener("submit", async e => {
     send.disabled = false; send.textContent = "신청하기";
   }
 });
+// ── 함께 오시는 분께 초대장 전하기: 초대장 주소와 소개 카드 그림을 함께 보낸다
+const EVENT = { date: "2027년 1월 31일 일요일", host: "정명재", org: "현대차증권 · Private Banker" };
+async function makeCard() {
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
+  try { await document.fonts.load(`700 60px ${font}`, "초대합니다"); } catch (e) {}
+  x.fillStyle = "#EEECE7"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#831920"; x.fillRect(0, 0, W, 520);
+  x.textAlign = "center"; x.textBaseline = "middle";
+  const put = (t, y, size, weight, color, spacing = 0) => {
+    x.font = `${weight} ${size}px ${font}`; x.fillStyle = color;
+    try { x.letterSpacing = spacing + "px"; } catch (e) {}
+    x.fillText(t, W / 2 + spacing / 2, y);
+  };
+  put("초대합니다", 250, 84, 700, "#FFFFFF", 26);
+  x.fillStyle = "rgba(255,255,255,.7)"; x.fillRect(W / 2 - 34, 336, 68, 3);
+  put("2026년의 운용을 돌아보고", 690, 44, 500, "#141414");
+  put("2027년의 시장 전망을 나누는 자리", 756, 44, 500, "#141414");
+  put(EVENT.date, 880, 40, 600, "#831920");
+  x.fillStyle = "#D5D1C9"; x.fillRect(W / 2 - 180, 990, 360, 2);
+  put(EVENT.host, 1090, 62, 700, "#141414", 10);
+  put(EVENT.org, 1170, 32, 400, "#77736C", 2);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  return new File([blob], "초대장.png", { type: "image/png" });
+}
+async function shareInvite() {
+  const note = $("shareNote"), btn = $("share");
+  const url = location.origin + location.pathname;      // 받는 분 이름이 붙은 주소는 빼고 보낸다
+  const text = "함께 가고 싶은 자리가 있어 초대장을 전합니다.\n" + url;
+  btn.disabled = true; note.textContent = "";
+  try {
+    const file = await makeCard();
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text });
+    } else if (navigator.share) {
+      await navigator.share({ title: "초대장", text });
+    } else throw new Error("공유 창 없음");
+  } catch (err) {
+    if (err && err.name === "AbortError") { btn.disabled = false; return; }   // 공유 창을 그냥 닫은 경우
+    // 공유 창을 쓸 수 없는 환경: 주소를 복사하고 카드 그림을 저장한다
+    let copied = false, saved = false;
+    try { await navigator.clipboard.writeText(url); copied = true; } catch (e) {}
+    try {
+      const file = await makeCard(), a = document.createElement("a");
+      a.href = URL.createObjectURL(file); a.download = file.name; a.click(); saved = true;
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) {}
+    note.textContent = copied && saved ? "초대장 주소를 복사하고 카드 그림을 저장했습니다. 대화방에 붙여 넣어 주세요."
+      : saved ? "카드 그림을 저장했습니다." : copied ? "초대장 주소를 복사했습니다." : "이 화면에서는 공유할 수 없습니다. 주소를 직접 복사해 주세요.";
+  }
+  btn.disabled = false;
+}
+$("share").addEventListener("click", shareInvite);
 $("again").addEventListener("click", () => { $("done").hidden = true; form.hidden = false; $("name").focus(); });
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 </script>
