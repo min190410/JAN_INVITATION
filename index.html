@@ -108,8 +108,8 @@ button{font:inherit;color:inherit}
 .cal-head .yr{font-size:13px;font-weight:600;letter-spacing:.42em}
 .cal-grid{margin-top:clamp(12px,2.4svh,22px);display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .cal-grid .wd{padding-bottom:10px;border-bottom:1px solid var(--black);font-size:12px;font-weight:600;letter-spacing:.06em;margin-bottom:clamp(6px,1.4svh,12px)}
-.cal-grid span.d{display:grid;place-items:center;height:clamp(33px,5.7svh,46px);font-size:clamp(15px,2.3svh,18px);font-weight:500;font-variant-numeric:tabular-nums}
-.cal-grid span.d.on b{display:grid;place-items:center;width:clamp(31px,5.2svh,40px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;font-weight:700;box-shadow:0 6px 14px rgba(131,25,32,.3)}
+.cal-grid span.d{display:grid;place-items:center;height:clamp(30px,5.1svh,42px);font-size:clamp(15px,2.3svh,18px);font-weight:500;font-variant-numeric:tabular-nums}
+.cal-grid span.d.on b{display:grid;place-items:center;width:clamp(29px,4.8svh,38px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;font-weight:700;box-shadow:0 6px 14px rgba(131,25,32,.3)}
 .cal-note{margin-top:clamp(14px,3svh,28px);padding-left:14px;border-left:2px solid var(--red);font-size:clamp(14px,2.05svh,16px);line-height:1.9}
 .cal-note b{display:inline-block;width:3.2em;font-weight:600;color:var(--red)}
 .sample{margin-top:14px;font-size:11px;color:var(--grey);text-align:center}
@@ -119,19 +119,19 @@ button{font:inherit;color:inherit}
     <h2>일정 안내</h2>
     <div class="cal-head"><p class="mon">1월</p><p class="yr">/ 2027</p></div>
     <div class="cal-grid" role="img" aria-label="2027년 1월 달력. 31일 일요일에 표시되어 있음">
-      <span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span><span class="wd">일</span>
-      <span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d">1</span><span class="d">2</span><span class="d">3</span>
-      <span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">10</span>
-      <span class="d">11</span><span class="d">12</span><span class="d">13</span><span class="d">14</span><span class="d">15</span><span class="d">16</span><span class="d">17</span>
-      <span class="d">18</span><span class="d">19</span><span class="d">20</span><span class="d">21</span><span class="d">22</span><span class="d">23</span><span class="d">24</span>
-      <span class="d">25</span><span class="d">26</span><span class="d">27</span><span class="d">28</span><span class="d">29</span><span class="d">30</span><span class="d on"><b>31</b></span>
+      <span class="wd">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span>
+      <span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d">1</span><span class="d">2</span>
+      <span class="d">3</span><span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span>
+      <span class="d">10</span><span class="d">11</span><span class="d">12</span><span class="d">13</span><span class="d">14</span><span class="d">15</span><span class="d">16</span>
+      <span class="d">17</span><span class="d">18</span><span class="d">19</span><span class="d">20</span><span class="d">21</span><span class="d">22</span><span class="d">23</span>
+      <span class="d">24</span><span class="d">25</span><span class="d">26</span><span class="d">27</span><span class="d">28</span><span class="d">29</span><span class="d">30</span>
+      <span class="d on"><b>31</b></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
     </div>
     <div class="cal-note">
       <p><b>날짜</b>1월 31일 일요일</p>
       <p><b>시간</b>오후 ○시</p>
       <p><b>장소</b>○○○ (주소 미정)</p>
     </div>
-    <p class="sample">시간과 장소는 확정 전 임시 표기입니다.</p>
   </div>
   <p class="next on">식순</p>
 </section>
@@ -143,7 +143,7 @@ button{font:inherit;color:inherit}
 .tl .ev{margin-top:10px;font-size:14px;color:var(--grey);letter-spacing:.06em}
 .tline{list-style:none;padding:0;margin-top:clamp(26px,5svh,46px);position:relative}
 .tline::before{content:"";position:absolute;left:57px;top:12px;bottom:12px;width:1px;background:rgba(20,20,20,.28)}
-.tline li{position:relative;display:grid;grid-template-columns:44px 27px 1fr;align-items:baseline;padding:clamp(17px,3.7svh,32px) 0}
+.tline li{position:relative;display:grid;grid-template-columns:44px 27px 1fr;align-items:baseline;padding:clamp(14px,3.1svh,27px) 0}
 .tline time{font-size:12px;color:var(--grey);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-align:right}
 .tline .dot{justify-self:center;width:8px;height:8px;border-radius:50%;background:var(--bg);border:1.5px solid var(--red);transform:translateY(-1px);position:relative;z-index:1}
 .tline li.key .dot{background:var(--red);box-shadow:0 0 0 4px rgba(131,25,32,.14)}
@@ -160,6 +160,7 @@ button{font:inherit;color:inherit}
       <li class="key"><time>○○:○○</time><span class="dot"></span><span class="what">2026년 다정다익 랩 성과 보고</span></li>
       <li class="key"><time>○○:○○</time><span class="dot"></span><span class="what">2027년 시장 전망 및 운용 전략 발표</span></li>
       <li><time>○○:○○</time><span class="dot"></span><span class="what">질의응답</span></li>
+      <li><time>○○:○○</time><span class="dot"></span><span class="what">마무리</span></li>
     </ol>
   </div>
   <p class="next on">참석 신청</p>
@@ -185,9 +186,8 @@ button{font:inherit;color:inherit}
 .step button:active:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
 .step .num{min-width:50px;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .step .num span{margin-left:2px;font-size:13px;font-weight:400;color:var(--grey)}
-.with{margin-top:clamp(16px,3svh,26px);font-size:12.5px;font-weight:500;line-height:1.35;letter-spacing:-.03em;text-align:left;white-space:nowrap;contain:inline-size}
+.with{margin-top:6px;font-size:12.5px;font-weight:500;line-height:1.35;letter-spacing:-.03em;text-align:left;white-space:nowrap;contain:inline-size}
 .with span{display:inline-block;padding:2px 5px;background:var(--red);color:#fff}
-.with+.q{margin-top:clamp(10px,1.8svh,16px)}
 .seg{display:flex;gap:6px}
 .seg label{position:relative}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -196,10 +196,20 @@ button{font:inherit;color:inherit}
 .seg input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
 .err{margin-top:4px;font-size:12px;color:var(--red)}
 .err:empty{display:none}
-.agree{margin-top:clamp(14px,2.6svh,22px);display:flex;gap:10px;align-items:flex-start;font-size:14px}
-.agree input{width:20px;height:20px;margin-top:1px;accent-color:var(--red);flex:none}
-details{margin-top:4px;font-size:12px;color:var(--grey)}
-details summary{cursor:pointer}
+.consent{margin-top:clamp(16px,3svh,26px)}
+.agree{display:flex;gap:10px;align-items:center;font-size:13.5px;letter-spacing:-.01em;cursor:pointer}
+.agree input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:0;border:1px solid var(--black);border-radius:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.agree input::after{content:"";width:9px;height:5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:translateY(-1px) rotate(-45deg);opacity:0}
+.agree input:checked{background:var(--red);border-color:var(--red)}
+.agree input:checked::after{opacity:1}
+.agree input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+details{margin:6px 0 0 28px;font-size:12px;color:var(--grey)}
+details summary{display:inline-block;list-style:none;cursor:pointer;border-bottom:1px solid var(--grey);line-height:1.3}
+details summary::-webkit-details-marker{display:none}
+details dl{margin:8px 0 0;padding-left:10px;border-left:1px solid var(--red);line-height:1.75}
+details dl div{display:flex;gap:10px}
+details dt{flex:none;width:4.2em;color:var(--black);font-weight:500}
+details dd{margin:0}
 .send{margin-top:clamp(14px,2.4svh,22px);width:100%;min-height:50px;border:0;background:var(--red);color:#fff;font-size:16px;font-weight:600;letter-spacing:.2em;border-radius:3px;cursor:pointer;box-shadow:0 10px 20px rgba(131,25,32,.25)}
 .send:disabled{opacity:.6}
 .done{padding:40px 0 20px}
@@ -224,7 +234,6 @@ details summary{cursor:pointer}
         <input type="tel" id="phone" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000">
         <p class="err" id="e-phone"></p>
       </div>
-      <p class="with" id="withNote"><span>함께 나누고 싶은 분과 편하게 참석하실 수 있도록 자리를 마련했습니다.</span></p>
       <div class="q row">
         <p class="t" id="t-comp">함께 오시는 분</p>
         <div class="step" role="group" aria-labelledby="t-comp">
@@ -234,8 +243,17 @@ details summary{cursor:pointer}
         </div>
         <input type="hidden" id="compCount" value="0">
       </div>
-      <label class="agree"><input type="checkbox" id="agree"><span>개인정보 수집·이용에 동의합니다.</span></label>
-      <details><summary>내용 보기</summary>수집 항목: 성함, 연락처, 동반 인원 · 이용 목적: 행사 참석 확인과 안내 · 보유 기간: 행사 종료 후 30일</details>
+      <p class="with" id="withNote"><span>함께 나누고 싶은 분과 편하게 참석하실 수 있도록 자리를 마련했습니다.</span></p>
+      <div class="consent">
+        <label class="agree"><input type="checkbox" id="agree"><span>개인정보 수집·이용에 동의합니다</span></label>
+        <details><summary>자세히 보기</summary>
+          <dl>
+            <div><dt>수집 항목</dt><dd>성함, 연락처, 동반 인원</dd></div>
+            <div><dt>이용 목적</dt><dd>참석 확인 및 행사 안내</dd></div>
+            <div><dt>보유 기간</dt><dd>행사 종료 후 30일</dd></div>
+          </dl>
+        </details>
+      </div>
       <p class="err" id="e-agree"></p>
       <button class="send" id="send" type="submit">신청하기</button>
       <p class="err" id="e-send"></p>
