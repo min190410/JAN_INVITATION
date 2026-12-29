@@ -495,73 +495,49 @@ form.addEventListener("submit", async e => {
 const PROFILE = {
   name: "정명재",
   role: "Private Banker",
-  top: ["현대차증권 Private Banker", "000-0000-0000"],
+  org: "현대차증권",
   sections: [
-    ["경력", "EXPERIENCE", [
-      ["현대차증권", "Private Banker", ["주식 투자 · 랩어카운트 운용", "IRP · 퇴직연금 상담"]],
-      ["리드스톤투자자문 · 와이씨자산운용", "펀드매니저", ["약 3년간 주식 운용역으로", "실제 자금 운용"]],
-    ]],
-    ["수상 · 활동", "AWARDS", [
-      ["한경 스타워즈", "실전투자대회", ["여의도 매니저 부문 1위"]],
-      ["언론 기고 · 강의", "", ["서울경제 등 기고", "현대백화점 투자 강의"]],
-    ]],
+    ["경력", [["현대차증권", "Private Banker"], ["리드스톤투자자문 · 와이씨자산운용", "펀드매니저"]]],
+    ["수상 · 활동", [["한경 스타워즈 실전투자대회", "1위"], ["서울경제 등 언론 기고", ""], ["현대백화점 투자 강의", ""]]],
+    ["연락처", [["000-0000-0000", ""]]],
   ],
-  tags: ["주식 운용", "랩어카운트", "IRP · 퇴직연금"],
 };
 async function makeCard() {
-  const W = 1080, H = 2200, M = 96, RED = "#B01E23", INK = "#3A2A2A";
+  const W = 1080, H = 1350, M = 108, COL = 372;
+  const RED = "#831920", BG = "#EEECE7", INK = "#141414", GREY = "#77736C", LINE = "#D5D1C9";
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
-  const script = `"Snell Roundhand","Apple Chancery","Segoe Script","Brush Script MT",cursive`;
-  try { await Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 40px ${font}`, PROFILE.name))); } catch (e) {}
-  x.fillStyle = "#FBEFEC"; x.fillRect(0, 0, W, H);
+  try { await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 40px ${font}`, PROFILE.name))); } catch (e) {}
+  x.fillStyle = BG; x.fillRect(0, 0, W, H);
   x.textBaseline = "alphabetic";
-  const put = (t, px, y, size, weight, color, o = {}) => {
-    x.font = `${o.italic ? "italic " : ""}${weight} ${size}px ${o.family || font}`; x.fillStyle = color; x.textAlign = o.align || "left";
-    try { x.letterSpacing = (o.spacing || 0) + "px"; } catch (e) {}
+  const put = (t, px, y, size, weight, color, spacing = 0, align = "left") => {
+    x.font = `${weight} ${size}px ${font}`; x.fillStyle = color; x.textAlign = align;
+    try { x.letterSpacing = spacing + "px"; } catch (e) {}
     x.fillText(t, px, y);
   };
-  const line = (x1, y, x2, w = 3, dash = null, color = RED) => {
-    x.save(); x.strokeStyle = color; x.lineWidth = w; if (dash) { x.setLineDash(dash); x.lineCap = "round"; }
-    x.beginPath(); x.moveTo(x1, y); x.lineTo(x2, y); x.stroke(); x.restore();
-  };
-  // 오른쪽 위: 소속과 연락처
-  let ty = 150; line(600, ty - 44, W - M, 4);
-  for (const t of PROFILE.top) { put(t, 600, ty, 30, 500, INK); line(600, ty + 22, W - M, 2); ty += 66; }
-  // 큰 이름과 흘림체 직함
-  put(PROFILE.name, M - 8, 470, 210, 800, RED, { spacing: 6 });
-  x.save(); x.translate(M + 300, 560); x.rotate(-.07);
-  put(PROFILE.role, 0, 0, 84, 400, "#7A1418", { family: script, italic: true });
-  x.restore();
-  // 항목들
-  let y = 730;
-  for (const [ko, en, rows] of PROFILE.sections) {
-    x.fillStyle = RED; x.beginPath(); x.arc(M + 22, y - 14, 22, 0, Math.PI * 2); x.fill();
-    put(ko, M + 64, y, 40, 700, RED);
-    put(en, M + 64 + x.measureText(ko).width + 18, y, 34, 700, RED, { spacing: 2 });
-    line(M, y + 34, W - M, 3, [2, 12]);
-    y += 110;
-    for (const [head, sub, lines] of rows) {
-      put(head, M, y, 33, 700, RED, { spacing: -.5 });
-      if (sub) put(sub, M, y + 46, 28, 500, RED);
-      lines.forEach((t, i) => put(t, 620, y + i * 48, 30, 400, INK, { spacing: -.3 }));
-      y += Math.max(lines.length * 48, sub ? 92 : 48) + 46;
+  const rule = (y, color = LINE, w = 2, x1 = M, x2 = W - M) => { x.fillStyle = color; x.fillRect(x1, y, x2 - x1, w); };
+  // 머리: 작은 표지 글씨
+  put("PROFILE", M, 150, 22, 600, GREY, 9);
+  put(PROFILE.org, W - M, 150, 24, 500, GREY, 2, "right");
+  rule(186, INK, 2);
+  // 이름
+  put(PROFILE.name, M - 3, 420, 112, 700, INK, 18);
+  put(PROFILE.role, M, 484, 30, 400, GREY, 3);
+  rule(548, RED, 4, M, M + 64);
+  // 본문: 왼쪽 작은 항목 이름, 오른쪽 내용
+  let y = 720;
+  for (const [label, rows] of PROFILE.sections) {
+    rule(y - 64);
+    put(label, M, y, 24, 500, GREY, 1);
+    for (const [main, sub] of rows) {
+      put(main, COL, y, 31, 500, INK, -.6);
+      if (sub) put(sub, W - M, y, 26, 400, GREY, 0, "right");
+      y += 58;
     }
-    y += 34;
+    y += 72;
   }
-  // 아래: 담당 분야 꼬리표
-  let px = M; y += 6;
-  for (const t of PROFILE.tags) {
-    x.font = `600 28px ${font}`; try { x.letterSpacing = "0px"; } catch (e) {}
-    const w = x.measureText(t).width + 56;
-    x.strokeStyle = RED; x.lineWidth = 3; x.beginPath(); x.roundRect ? x.roundRect(px, y - 40, w, 58, 29) : x.rect(px, y - 40, w, 58); x.stroke();
-    put(t, px + 28, y, 28, 600, RED);
-    px += w + 18;
-  }
-  // 내용이 끝나는 곳에 맞춰 카드 높이를 자른다
-  const out = document.createElement("canvas"); out.width = W; out.height = Math.min(H, Math.round(y + 110));
-  out.getContext("2d").drawImage(c, 0, 0);
-  const blob = await new Promise(r => out.toBlob(r, "image/png"));
+  rule(y - 64, INK, 2);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
   return new File([blob], "정명재 프로필.png", { type: "image/png" });
 }
 async function shareInvite() {
