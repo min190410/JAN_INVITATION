@@ -508,10 +508,11 @@ const PROFILE = {
       [["前 리드스톤투자자문 · 와이씨자산운용", ""], ["펀드매니저", "sub"]],
     ]],
     ["운용", [
-      [["다정다익 랩어카운트 운용 (2026년 출시)", ""]],
+      [["다정다익 랩어카운트 운용 - 2026년 출시", ""]],
     ]],
     ["수상 및 활동", [
       [["*2025년 하반기 한경 스타워즈", ""], ["대상 (수익률 51.37%)", "red"]],
+      [["* 한국경제신문 주관 국내 최고 권위의 제도권 전문가들의 실전 주식 투자 대회", "note"]],
       [["더현대, 롯데백화점, 래미안 원베일리 등 세미나 출강", ""]],
       [["서울경제 등 칼럼 기고", ""]],
     ]],
@@ -519,10 +520,9 @@ const PROFILE = {
       [["000-0000-0000", ""]],
     ]],
   ],
-  footnote: "* 한국경제신문 주관 국내 최고 권위의 제도권 전문가들의 실전 주식 투자 대회",
 };
 async function makeCard() {
-  const W = 1080, H = 1300, M = 120;
+  const W = 1080, H = 1250, M = 120;
   const RED = "#831920", BG = "#EEECE7", INK = "#141414", GREY = "#77736C", LINE = "#D5D1C9";
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
@@ -539,9 +539,9 @@ async function makeCard() {
   const ow = put(PROFILE.org, M, 176, 24, 500, GREY, 3);
   put(PROFILE.role, M + ow + 14, 176, 24, 400, GREY, 2);
   put(PROFILE.name, M - 3, 292, 84, 700, INK, 12);
-  x.fillStyle = RED; x.fillRect(M, 342, W - M * 2, 2);   // 이름 아래 얇은 붉은 선
+  x.fillStyle = RED; x.fillRect(M, 366, W - M * 2, 2);   // 이름 아래 얇은 붉은 선
   // 본문: 작은 회색 이름표 아래에 글만 놓는다
-  let y = 438;
+  let y = 464;
   for (const [label, lines] of PROFILE.groups) {
     // 이름표: 사이트의 동행 문구와 같은 모양(연한 붉은 바탕 + 앞쪽 진한 선)
     const LS = 26, PADX = 13, BOX = Math.round(LS * 1.5);
@@ -553,7 +553,9 @@ async function makeCard() {
     put(label, M + 4 + PADX, y, LS, 700, INK, -.8);
     y += 6;
     for (const parts of lines) {
-      y += 46; let px = M;
+      const small = parts[0][1] === "note";
+      y += small ? 34 : 46; let px = M;
+      if (small) { put(parts[0][0], M, y, 19, 400, GREY, -.2); y += 6; continue; }
       for (const [t, kind] of parts) {
         px += kind === "red" ? put(t, px, y, 26, 700, RED, 0) : kind === "sub" ? put(t, px, y, 23, 400, GREY, 0) : put(t, px, y, 26, 500, INK, -.5);
         px += 12;
@@ -561,9 +563,6 @@ async function makeCard() {
     }
     y += 92;
   }
-  // 각주
-  x.fillStyle = LINE; x.fillRect(M, H - 150, W - M * 2, 2);
-  put(PROFILE.footnote, M, H - 98, 21, 400, GREY, -.3);
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   return new File([blob], "정명재 프로필.png", { type: "image/png" });
 }
