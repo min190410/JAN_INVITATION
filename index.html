@@ -491,29 +491,42 @@ form.addEventListener("submit", async e => {
   }
 });
 // ── 함께 오시는 분께 초대장 전하기: 초대장 주소와 소개 카드 그림을 함께 보낸다
-const EVENT = { date: "2027년 1월 31일 일요일", host: "정명재", org: "현대차증권 · Private Banker" };
+// 프로필 카드에 들어갈 내용 (여기만 고치면 카드가 바뀐다)
+const PROFILE = {
+  name: "정명재",
+  org: "현대차증권 · Private Banker",
+  sections: [
+    ["경력", ["現 현대차증권 Private Banker", "前 리드스톤투자자문 · 와이씨자산운용", "    펀드매니저 (주식 운용)"]],
+    ["수상 · 활동", ["한경 스타워즈 실전투자대회 1위", "서울경제 등 언론 기고", "현대백화점 투자 강의"]],
+    ["연락처", ["000-0000-0000"]],
+  ],
+};
 async function makeCard() {
-  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const W = 1080, H = 1200, M = 100, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
-  try { await document.fonts.load(`700 60px ${font}`, "초대합니다"); } catch (e) {}
+  try { await Promise.all([400, 500, 700].map(w => document.fonts.load(`${w} 40px ${font}`, PROFILE.name))); } catch (e) {}
   x.fillStyle = "#EEECE7"; x.fillRect(0, 0, W, H);
-  x.fillStyle = "#831920"; x.fillRect(0, 0, W, 520);
-  x.textAlign = "center"; x.textBaseline = "middle";
-  const put = (t, y, size, weight, color, spacing = 0) => {
+  x.fillStyle = "#831920"; x.fillRect(0, 0, W, 16);
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+  const put = (t, px, y, size, weight, color, spacing = 0) => {
     x.font = `${weight} ${size}px ${font}`; x.fillStyle = color;
     try { x.letterSpacing = spacing + "px"; } catch (e) {}
-    x.fillText(t, W / 2 + spacing / 2, y);
+    x.fillText(t, px, y);
   };
-  put("초대합니다", 250, 84, 700, "#FFFFFF", 26);
-  x.fillStyle = "rgba(255,255,255,.7)"; x.fillRect(W / 2 - 34, 336, 68, 3);
-  put("2026년의 운용을 돌아보고", 690, 44, 500, "#141414");
-  put("2027년의 시장 전망을 나누는 자리", 756, 44, 500, "#141414");
-  put(EVENT.date, 880, 40, 600, "#831920");
-  x.fillStyle = "#D5D1C9"; x.fillRect(W / 2 - 180, 990, 360, 2);
-  put(EVENT.host, 1090, 62, 700, "#141414", 10);
-  put(EVENT.org, 1170, 32, 400, "#77736C", 2);
+  put(PROFILE.org, M, 200, 34, 500, "#831920", 1);
+  put(PROFILE.name, M - 4, 340, 124, 700, "#141414", 14);
+  x.fillStyle = "#141414"; x.fillRect(M, 410, W - M * 2, 3);
+  let y = 520;
+  for (const [label, lines] of PROFILE.sections) {
+    put(label, M, y, 32, 600, "#831920");
+    lines.forEach((line, i) => put(line.trim(), 330 + (line.startsWith(" ") ? 44 : 0), y + i * 62, 38, 500, "#141414", -.5));
+    y += lines.length * 62 + 44;
+    x.fillStyle = "#D5D1C9"; x.fillRect(M, y - 62, W - M * 2, 2);
+    y += 28;
+  }
+  x.fillStyle = "#831920"; x.fillRect(0, H - 16, W, 16);
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
-  return new File([blob], "초대장.png", { type: "image/png" });
+  return new File([blob], "정명재 프로필.png", { type: "image/png" });
 }
 async function shareInvite() {
   const btn = $("share");
