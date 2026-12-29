@@ -498,7 +498,12 @@ const PROFILE = {
   org: "현대차증권",
   sections: [
     ["경력", [["현대차증권", "Private Banker"], ["리드스톤투자자문 · 와이씨자산운용", "펀드매니저"]]],
-    ["수상 · 활동", [["한경 스타워즈 실전투자대회", "1위"], ["서울경제 등 언론 기고", ""], ["현대백화점 투자 강의", ""]]],
+    // [내용, 오른쪽 글씨, 아래 작은 설명, 오른쪽 글씨 강조 여부]
+    ["수상 · 활동", [
+      ["2025 하반기 한국경제 주관 스타워즈", "대상", "제도권 전문가 실전 주식 투자 대회", true],
+      ["서울경제 등 칼럼 기고", ""],
+      ["더현대, 원베일리 등 세미나 출강", ""],
+    ]],
     ["연락처", [["000-0000-0000", ""]]],
   ],
 };
@@ -525,13 +530,14 @@ async function makeCard() {
   put(PROFILE.role, M, 484, 30, 400, GREY, 3);
   rule(548, RED, 4, M, M + 64);
   // 본문: 왼쪽 작은 항목 이름, 오른쪽 내용
-  let y = 720;
+  let y = 700;
   for (const [label, rows] of PROFILE.sections) {
     rule(y - 64);
     put(label, M, y, 24, 500, GREY, 1);
-    for (const [main, sub] of rows) {
+    for (const [main, sub, note, strong] of rows) {
       put(main, COL, y, 31, 500, INK, -.6);
-      if (sub) put(sub, W - M, y, 26, 400, GREY, 0, "right");
+      if (sub) strong ? put(sub, W - M, y, 31, 700, RED, 1, "right") : put(sub, W - M, y, 26, 400, GREY, 0, "right");
+      if (note) { y += 42; put(note, COL, y, 23, 400, GREY, -.2); y += 8; }
       y += 58;
     }
     y += 72;
