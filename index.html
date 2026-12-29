@@ -511,8 +511,8 @@ const PROFILE = {
       [["*2025년 하반기 한경 스타워즈", ""], ["대상 (수익률 51.37%)", "red"]],
     ]],
     ["활동", [
-      [["서울경제 등", ""], ["칼럼 기고", "sub"]],
-      [["더현대, 원베일리 등", ""], ["세미나 출강", "sub"]],
+      [["칼럼 기고", ""], ["서울경제 등", "sub"]],
+      [["세미나 출강", ""], ["더현대, 원베일리 등", "sub"]],
     ]],
     ["연락처", [
       [["000-0000-0000", ""]],
@@ -521,7 +521,7 @@ const PROFILE = {
   footnote: "* 한국경제신문 주관 국내 최고 권위의 제도권 전문가들의 실전 주식 투자 대회",
 };
 async function makeCard() {
-  const W = 1080, H = 1350, M = 120;
+  const W = 1080, H = 1270, M = 120;
   const RED = "#831920", BG = "#EEECE7", INK = "#141414", GREY = "#77736C", LINE = "#D5D1C9";
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
@@ -539,15 +539,16 @@ async function makeCard() {
   put(PROFILE.role, M + ow + 14, 176, 24, 400, GREY, 2);
   put(PROFILE.name, M - 3, 292, 84, 700, INK, 12);
   // 본문: 작은 회색 이름표 아래에 글만 놓는다
-  let y = 520;
+  let y = 438;
   for (const [label, lines] of PROFILE.groups) {
-    // 이름표: 연한 붉은 바탕, 앞쪽에만 진한 선. 높이는 글자 크기에 맞춘다
-    const LS = 31;
-    x.font = `700 ${LS}px ${font}`; try { x.letterSpacing = "2px"; } catch (e) {}
-    const lw = x.measureText(label).width + 22;
-    x.fillStyle = "rgba(131,25,32,.14)"; x.fillRect(M, y - LS * .88, lw, LS * 1.06);
-    x.fillStyle = RED; x.fillRect(M, y - LS * .88, 4, LS * 1.06);
-    put(label, M + 14, y, LS, 700, INK, 2);
+    // 이름표: 사이트의 동행 문구와 같은 모양(연한 붉은 바탕 + 앞쪽 진한 선)
+    const LS = 29, PADX = 15, BOX = Math.round(LS * 1.5);
+    x.font = `500 ${LS}px ${font}`; try { x.letterSpacing = "-0.8px"; } catch (e) {}
+    const lw = x.measureText(label).width + PADX * 2 + 4;
+    const top = y - Math.round(LS * 1.06);
+    x.fillStyle = "rgba(131,25,32,.14)"; x.fillRect(M, top, lw, BOX);
+    x.fillStyle = RED; x.fillRect(M, top, 4, BOX);
+    put(label, M + 4 + PADX, y, LS, 500, INK, -.8);
     y += 14;
     for (const parts of lines) {
       y += 46; let px = M;
