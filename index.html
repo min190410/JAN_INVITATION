@@ -167,43 +167,43 @@ button{font:inherit;color:inherit}
 <!-- 4. 참석 신청 -->
 <style>
 .rsvp{padding:0 8px}
-.rsvp h2{font-size:clamp(30px,5svh,38px);font-weight:700;line-height:1}
+.rsvp h2{font-size:clamp(28px,4.6svh,36px);font-weight:700;line-height:1}
 .rsvp .lead{margin-top:10px;font-size:14px;color:var(--grey);word-break:keep-all}
-.q{margin-top:clamp(16px,3svh,26px)}
+.q{margin-top:clamp(13px,2.5svh,22px)}
 .q label,.q .t{display:block;font-size:13px;font-weight:600;color:var(--black);letter-spacing:.04em}
 .q .t small{font-weight:400;color:var(--grey);font-size:12px;margin-left:6px}
-.q input{width:100%;padding:clamp(9px,1.7svh,13px) 2px;font:inherit;font-size:17px;color:var(--black);caret-color:var(--red);border:0;border-bottom:1px solid var(--black);background:none;border-radius:0;outline:none}
+.q input{width:100%;padding:clamp(6px,1.2svh,10px) 2px;font:inherit;font-size:16px;color:var(--black);caret-color:var(--red);border:0;border-bottom:1px solid var(--black);background:none;border-radius:0;outline:none}
 .q input:focus{border-bottom:2px solid var(--red)}
 .q input::placeholder{color:#A9A59D}
 .q input:-webkit-autofill{-webkit-text-fill-color:var(--black);transition:background-color 99999s}
-.q.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:clamp(10px,1.8svh,14px);border-bottom:1px solid var(--line)}
-.q.row .t{font-size:15px}
+.q.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:clamp(8px,1.5svh,12px);border-bottom:1px solid var(--line)}
+.q.row .t{font-size:14px}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:42px;height:42px;border-radius:50%;border:1px solid var(--black);background:none;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+.step button{width:32px;height:32px;border-radius:50%;border:1px solid var(--black);background:none;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
 .step button:disabled{opacity:.25;cursor:default}
 .step button:active:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
-.step .num{min-width:58px;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
-.step .num span{margin-left:2px;font-size:14px;font-weight:400;color:var(--grey)}
+.step .num{min-width:50px;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.step .num span{margin-left:2px;font-size:13px;font-weight:400;color:var(--grey)}
 .seg{display:flex;gap:6px}
 .seg label{position:relative}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.seg span{display:block;min-height:42px;padding:10px 14px;border:1px solid var(--black);border-radius:21px;font-size:14px;line-height:20px;white-space:nowrap}
+.seg span{display:block;padding:6px 12px;border:1px solid var(--black);border-radius:16px;font-size:13px;line-height:18px;white-space:nowrap}
 .seg input:checked+span{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 .seg input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
 .err{margin-top:4px;font-size:12px;color:var(--red)}
 .err:empty{display:none}
-.agree{margin-top:clamp(18px,3.2svh,26px);display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.agree{margin-top:clamp(14px,2.6svh,22px);display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .agree input{width:20px;height:20px;margin-top:1px;accent-color:var(--red);flex:none}
 details{margin-top:4px;font-size:12px;color:var(--grey)}
 details summary{cursor:pointer}
-.send{margin-top:clamp(16px,2.8svh,24px);width:100%;min-height:54px;border:0;background:var(--red);color:#fff;font-size:16px;font-weight:600;letter-spacing:.2em;border-radius:3px;cursor:pointer;box-shadow:0 10px 20px rgba(131,25,32,.25)}
+.send{margin-top:clamp(14px,2.4svh,22px);width:100%;min-height:50px;border:0;background:var(--red);color:#fff;font-size:16px;font-weight:600;letter-spacing:.2em;border-radius:3px;cursor:pointer;box-shadow:0 10px 20px rgba(131,25,32,.25)}
 .send:disabled{opacity:.6}
 .done{padding:40px 0 20px}
 .done[hidden],form[hidden]{display:none}
 .done .big{font-size:clamp(22px,3.4svh,26px);font-weight:700;line-height:1.5}
 .done p+p{margin-top:12px;font-size:14px;color:var(--grey)}
 .again{margin-top:22px;border:0;background:none;padding:0;text-decoration:underline;font-size:13px;color:var(--grey);cursor:pointer;min-height:44px}
-.foot{margin-top:clamp(16px,3svh,26px);padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--grey);line-height:1.7}
+.foot{margin-top:clamp(12px,2.2svh,20px);padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--grey);line-height:1.7}
 </style>
 <section class="page" id="rsvp">
   <div class="onred rsvp">
@@ -258,7 +258,7 @@ details summary{cursor:pointer}
 
 <script>
 // ── 설정: 나중에 구글 앱스 스크립트 웹 앱 주소를 넣으면 실제로 저장된다. 비워 두면 저장 없이 완료 화면만 보여 준다.
-const CONFIG = { endpoint: "", maxCompanions: 2, slideMs: 1800 };
+const CONFIG = { endpoint: "", maxCompanions: 5, slideMs: 1800 };
 
 const $ = id => document.getElementById(id);
 const wrap = $("wrap");
