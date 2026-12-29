@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>신년 초대장</title>
-<meta name="claude:search" content="모바일 초대장 웹사이트 시안. 붉은 벨벳 배경 위에 붉은 실링 왁스로 봉한 흰 편지봉투를 누르면 봉투가 열리며 초대 문구가 적힌 편지지가 나오고, 아래로 넘기면 일시와 장소, 타임라인 형태의 식순, 참석 신청 양식이 한 화면에 한 장씩 이어진다. 벨벳 레드 배경에 화이트, 블랙, 네이비를 쓴 세로 화면이다. 모바일 청첩장, RSVP 페이지와 비슷한 형식.">
+<meta name="claude:search" content="모바일 초대장 웹사이트 시안. 밝은 리넨 종이 배경 위에 놓인 붉은 벨벳 질감의 편지봉투를 누르면 봉투가 열리며 초대 문구가 적힌 편지지가 나오고, 아래로 넘기면 달력으로 표시한 날짜와 장소, 타임라인 형태의 식순, 참석 신청 양식이 한 화면에 한 장씩 이어진다. 밝은 종이색 배경에 검은 글씨와 붉은 포인트를 쓴 세로 화면이다. 모바일 청첩장, RSVP 페이지와 비슷한 형식.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--red:#6C0E1A;--red2:#8F1727;--red3:#43070F;--white:#FFFFFF;--paper:#FCFBF9;--black:#121212;--navy:#14244A;--grey:#6B6F7A;--line:#D8DAE0;color-scheme:light}
+:root{--red:#831920;--bg:#EEECE7;--white:#FFFFFF;--paper:#FFFFFF;--black:#141414;--grey:#77736C;--line:#D5D1C9;color-scheme:light}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--black);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;background:radial-gradient(60% 34% at 18% 12%,rgba(190,40,60,.38),transparent 70%),radial-gradient(70% 30% at 88% 46%,rgba(170,30,50,.28),transparent 70%),radial-gradient(80% 36% at 30% 86%,rgba(20,0,4,.42),transparent 70%),radial-gradient(120% 80% at 50% 25%,var(--red2),var(--red) 55%,var(--red3));overflow:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--black);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;background:var(--bg);overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:multiply;background-image:repeating-linear-gradient(0deg,rgba(90,80,65,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(90,80,65,.045) 0 1px,transparent 1px 3px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
 .wrap{position:relative;max-width:430px;height:100svh;margin:0 auto;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .wrap::-webkit-scrollbar{display:none}
 .wrap.locked{overflow:hidden}
@@ -27,41 +27,41 @@ button{font:inherit;color:inherit}
 
 <!-- 1. 봉투와 편지지 -->
 <style>
-#cover{--ew:min(84vw,350px)}
-.envpos{position:absolute;left:50%;top:50%;width:var(--ew);aspect-ratio:1000/705;margin-left:calc(var(--ew)/-2);margin-top:calc(var(--ew)*-.2);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .8s}
+#cover{--ew:min(88vw,390px)}
+.envpos{position:absolute;left:50%;top:50%;width:var(--ew);aspect-ratio:1440/1015;margin-left:calc(var(--ew)/-2);margin-top:calc(var(--ew)*-.2);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .8s}
 .envpos.ready{opacity:1}
 .eback,.efront{position:absolute;inset:0;pointer-events:none}
-.eback{z-index:1;filter:drop-shadow(0 20px 22px rgba(20,0,4,.5)) drop-shadow(0 2px 3px rgba(20,0,4,.35))}
+.eback{z-index:1;filter:drop-shadow(0 22px 22px rgba(60,20,20,.3)) drop-shadow(0 2px 3px rgba(40,10,10,.28))}
 .efront{z-index:3}
 .envpos img{position:absolute;left:0;width:100%;display:block;user-select:none;-webkit-user-drag:none}
 .o-body,.o-front,.c-rest,.c-flap{top:0;height:100%}
 .o-flap{bottom:calc(100% - 1px);transform-origin:50% 100%;opacity:0}
 .c-flap{transform-origin:50% 0}
-.hint{position:absolute;left:0;right:0;top:calc(50% + var(--ew)*.505 + 34px);text-align:center;font-size:13px;letter-spacing:.16em;color:rgba(255,255,255,.86);transition:opacity .4s}
+.hint{position:absolute;left:0;right:0;top:calc(50% + var(--ew)*.505 + 34px);text-align:center;font-size:13px;letter-spacing:.16em;color:var(--grey);transition:opacity .4s}
 .hint.off{opacity:0}
 /* 편지지: 봉투 안에 들어가는 폭의 세로로 긴 종이 */
-.letter{--pap:#F7F6F3;position:relative;z-index:2;pointer-events:none;opacity:0;width:calc(var(--ew)*.88);min-height:min(72svh,calc(var(--ew)*1.7));display:flex;flex-direction:column;padding:clamp(44px,8svh,68px) clamp(22px,6.4vw,30px) clamp(24px,4.4svh,36px);word-break:keep-all;border-radius:2px;
-  background:linear-gradient(rgba(255,255,255,.5),rgba(20,36,74,.035)),var(--pap);box-shadow:0 26px 40px rgba(20,0,4,.45),0 2px 6px rgba(20,0,4,.3);
+.letter{--pap:#FBFAF8;position:relative;z-index:2;pointer-events:none;opacity:0;width:calc(var(--ew)*.9);min-height:min(68svh,calc(var(--ew)*1.3));display:flex;flex-direction:column;padding:clamp(44px,8svh,68px) clamp(22px,6.4vw,30px) clamp(24px,4.4svh,36px);word-break:keep-all;border-radius:2px;
+  background:linear-gradient(rgba(255,255,255,.5),rgba(20,36,74,.035)),var(--pap);box-shadow:0 24px 44px rgba(50,40,30,.2),0 2px 6px rgba(50,40,30,.14);
   /* 펜으로 눌러 쓴 것처럼: 글자 위쪽은 살짝 그늘지고 아래쪽 가장자리는 밝게 */
-  color:#191919;text-shadow:.5px .9px 0 rgba(255,255,255,.95),-.3px -.6px .7px rgba(0,0,0,.34)}
+  color:var(--black);text-shadow:.5px .9px 0 rgba(255,255,255,1),-.3px -.6px .7px rgba(0,0,0,.3)}
 .letter::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.4;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .55 0 0 0 0 .55 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E")}
 .letter.shown{pointer-events:auto}
 .l-head{text-align:center}
 .l-head .to{font-size:12px;color:var(--grey);letter-spacing:.1em;margin-bottom:12px}
 .l-head .to:empty{display:none}
-.l-head h1{font-size:clamp(18px,2.7svh,21px);font-weight:600;letter-spacing:.4em;text-indent:.4em;color:var(--navy)}
-.l-head i{display:block;width:22px;height:1px;background:var(--navy);margin:clamp(14px,2.4svh,20px) auto 0;box-shadow:0 1px 0 rgba(255,255,255,.9)}
+.l-head h1{font-size:clamp(18px,2.7svh,21px);font-weight:600;letter-spacing:.4em;text-indent:.4em;color:var(--black)}
+.l-head i{display:block;width:22px;height:1.5px;background:var(--red);margin:clamp(14px,2.4svh,20px) auto 0;box-shadow:0 1px 0 rgba(255,255,255,.9)}
 .l-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,3.4svh,32px) 0}
 .l-body p{font-size:clamp(15px,2.15svh,17px);line-height:1.8;font-weight:400;letter-spacing:-.005em}
 .l-body p+p{margin-top:clamp(8px,1.6svh,14px)}
 .l-sign{text-align:right}
-.l-sign .name{font-size:clamp(17px,2.5svh,19px);font-weight:600;letter-spacing:.12em;color:var(--navy)}
+.l-sign .name{font-size:clamp(17px,2.5svh,19px);font-weight:600;letter-spacing:.12em;color:var(--black)}
 .l-sign .org{margin-top:6px;font-size:11.5px;letter-spacing:.1em;color:var(--grey)}
 .ln{opacity:0;transform:translateY(5px);transition:opacity .9s ease,transform .9s ease}
 .ln.on{opacity:1;transform:none}
-.next{position:absolute;left:0;right:0;bottom:clamp(10px,2.4svh,22px);text-align:center;font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.8);opacity:0;transition:opacity 1s;cursor:pointer}
+.next{position:absolute;left:0;right:0;bottom:clamp(10px,2.4svh,22px);text-align:center;font-size:12px;letter-spacing:.14em;color:var(--black);opacity:0;transition:opacity 1s;cursor:pointer}
 .next.on{opacity:1}
-.next::after{content:"";display:block;width:8px;height:8px;margin:6px auto 0;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)}
+.next::after{content:"";display:block;width:8px;height:8px;margin:6px auto 0;border-right:1.5px solid var(--red);border-bottom:1.5px solid var(--red);transform:rotate(45deg)}
 </style>
 <section class="page" id="cover">
   <div class="envpos" id="env" role="button" tabindex="0" aria-label="초대장 열기">
@@ -96,53 +96,60 @@ button{font:inherit;color:inherit}
   <p class="next" id="next1">행사 안내</p>
 </section>
 
-<!-- 2. 일시와 장소 -->
+<!-- 2. 일시와 장소 (달력) -->
 <style>
-.when{padding:clamp(36px,7svh,60px) 26px clamp(26px,5svh,40px);text-align:center}
-.eyebrow{font-size:12px;letter-spacing:.34em;text-indent:.34em;color:var(--navy);font-weight:600}
-.when .year{margin-top:clamp(22px,4.4svh,38px);font-size:clamp(54px,9.5svh,76px);line-height:1;font-weight:200;letter-spacing:.04em;color:var(--navy)}
-.when .date{margin-top:clamp(12px,2.2svh,18px);font-size:clamp(20px,3.1svh,24px);font-weight:600;letter-spacing:.08em}
-.when .time{margin-top:6px;font-size:clamp(15px,2.2svh,17px);color:var(--grey);letter-spacing:.08em}
-.rule{width:28px;height:1px;background:var(--navy);margin:clamp(22px,4.4svh,36px) auto}
-.when .place{font-size:clamp(18px,2.7svh,21px);font-weight:600;letter-spacing:.04em}
-.when .addr{margin-top:6px;font-size:14px;color:var(--grey)}
-.when .park{margin-top:clamp(18px,3.4svh,28px);padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--grey);display:flex;justify-content:center;gap:14px}
-.when .park b{color:var(--navy);font-weight:600}
+.onred{width:100%;color:var(--black)}
+.cal{padding:0 8px}
+.cal-head{display:flex;align-items:baseline;justify-content:space-between}
+.cal-head .mon{font-size:clamp(32px,5.4svh,42px);font-weight:700;letter-spacing:-.01em;line-height:1}
+.cal-head .yr{font-size:15px;font-weight:600;letter-spacing:.42em}
+.cal-grid{margin-top:clamp(18px,3.4svh,30px);display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal-grid .wd{padding-bottom:10px;border-bottom:1px solid var(--black);font-size:12px;font-weight:600;letter-spacing:.06em;margin-bottom:clamp(6px,1.4svh,12px)}
+.cal-grid span.d{display:grid;place-items:center;height:clamp(38px,6.6svh,52px);font-size:clamp(16px,2.4svh,19px);font-weight:500;font-variant-numeric:tabular-nums}
+.cal-grid span.d.on b{display:grid;place-items:center;width:clamp(36px,6svh,46px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;font-weight:700;box-shadow:0 6px 14px rgba(131,25,32,.3)}
+.cal-note{margin-top:clamp(18px,3.6svh,32px);padding-left:14px;border-left:2px solid var(--red);font-size:clamp(14px,2.05svh,16px);line-height:1.9}
+.cal-note b{display:inline-block;width:3.2em;font-weight:600;color:var(--red)}
 .sample{margin-top:14px;font-size:11px;color:var(--grey);text-align:center}
 </style>
 <section class="page" id="when">
-  <div class="card when">
-    <p class="eyebrow">일시 · 장소</p>
-    <p class="year">2027</p>
-    <p class="date">○월 ○일 ○요일</p>
-    <p class="time">오후 ○시</p>
-    <div class="rule"></div>
-    <p class="place">○○○</p>
-    <p class="addr">주소 미정</p>
-    <p class="park"><b>주차</b><span>미정</span></p>
-    <p class="sample">일시와 장소는 확정 전 임시 표기입니다.</p>
+  <div class="onred cal">
+    <div class="cal-head"><p class="mon">1월</p><p class="yr">/ 2027</p></div>
+    <div class="cal-grid" role="img" aria-label="2027년 1월 달력. 31일 일요일에 표시되어 있음">
+      <span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span><span class="wd">일</span>
+      <span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d">1</span><span class="d">2</span><span class="d">3</span>
+      <span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">10</span>
+      <span class="d">11</span><span class="d">12</span><span class="d">13</span><span class="d">14</span><span class="d">15</span><span class="d">16</span><span class="d">17</span>
+      <span class="d">18</span><span class="d">19</span><span class="d">20</span><span class="d">21</span><span class="d">22</span><span class="d">23</span><span class="d">24</span>
+      <span class="d">25</span><span class="d">26</span><span class="d">27</span><span class="d">28</span><span class="d">29</span><span class="d">30</span><span class="d on"><b>31</b></span>
+    </div>
+    <div class="cal-note">
+      <p><b>날짜</b>1월 31일 일요일</p>
+      <p><b>시간</b>오후 ○시</p>
+      <p><b>장소</b>○○○ (주소 미정)</p>
+    </div>
+    <p class="sample">시간과 장소는 확정 전 임시 표기입니다.</p>
   </div>
   <p class="next on">식순</p>
 </section>
 
 <!-- 3. 식순 (타임라인) -->
 <style>
-.tl{padding:clamp(30px,6svh,50px) 26px clamp(22px,4svh,34px)}
-.tl .eyebrow{text-align:center}
-.tl .ev{margin-top:8px;text-align:center;font-size:14px;color:var(--grey);letter-spacing:.06em}
-.tline{list-style:none;padding:0;margin-top:clamp(22px,4.4svh,38px);position:relative}
-.tline::before{content:"";position:absolute;left:67px;top:10px;bottom:10px;width:1px;background:var(--line)}
-.tline li{position:relative;display:grid;grid-template-columns:52px 31px 1fr;align-items:baseline;padding:clamp(9px,1.9svh,15px) 0}
+.tl{padding:0 8px}
+.tl h2{font-size:clamp(30px,5svh,38px);font-weight:700;line-height:1}
+.tl .ev{margin-top:10px;font-size:14px;color:var(--grey);letter-spacing:.06em}
+.tline{list-style:none;padding:0;margin-top:clamp(22px,4.4svh,40px);position:relative}
+.tline::before{content:"";position:absolute;left:67px;top:12px;bottom:12px;width:1px;background:rgba(20,20,20,.28)}
+.tline li{position:relative;display:grid;grid-template-columns:52px 31px 1fr;align-items:baseline;padding:clamp(11px,2.2svh,18px) 0}
 .tline time{font-size:13px;color:var(--grey);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-align:right}
-.tline .dot{justify-self:center;width:7px;height:7px;border-radius:50%;background:var(--paper);border:1.5px solid var(--navy);transform:translateY(-1px);position:relative;z-index:1}
-.tline li.key .dot{background:var(--navy)}
-.tline .what{font-size:clamp(15px,2.2svh,17px);font-weight:500}
-.tline li.key .what{font-weight:600;color:var(--navy)}
+.tline .dot{justify-self:center;width:8px;height:8px;border-radius:50%;background:var(--bg);border:1.5px solid var(--red);transform:translateY(-1px);position:relative;z-index:1}
+.tline li.key .dot{background:var(--red);box-shadow:0 0 0 4px rgba(131,25,32,.14)}
+.tline .what{font-size:clamp(16px,2.35svh,18px);font-weight:500}
+.tline li.key .what{font-weight:700}
 .tline .who{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--grey)}
 </style>
 <section class="page" id="program">
-  <div class="card tl">
-    <p class="eyebrow">식순</p>
+  <div class="onred tl">
+    <h2>식순</h2>
     <p class="ev">2027 신년 운용 보고회</p>
     <ol class="tline">
       <li><time>○○:○○</time><span class="dot"></span><span class="what">맞이 인사</span></li>
@@ -158,33 +165,34 @@ button{font:inherit;color:inherit}
 
 <!-- 4. 참석 신청 -->
 <style>
-.rsvp{padding:clamp(22px,4svh,34px) 24px clamp(18px,3svh,26px)}
-.rsvp h2{font-size:23px;font-weight:600;text-align:center;letter-spacing:.2em;color:var(--navy)}
-.rsvp .lead{margin-top:6px;text-align:center;font-size:14px;color:var(--grey);word-break:keep-all}
-.q{margin-top:clamp(12px,2.4svh,20px)}
-.q label,.q .t{display:block;font-size:14px;font-weight:600;color:var(--navy)}
+.rsvp{padding:0 8px}
+.rsvp h2{font-size:clamp(30px,5svh,38px);font-weight:700;line-height:1}
+.rsvp .lead{margin-top:10px;font-size:14px;color:var(--grey);word-break:keep-all}
+.q{margin-top:clamp(16px,3svh,26px)}
+.q label,.q .t{display:block;font-size:13px;font-weight:600;color:var(--black);letter-spacing:.04em}
 .q .t small{font-weight:400;color:var(--grey);font-size:12px;margin-left:6px}
-.q input{width:100%;padding:clamp(8px,1.5svh,12px) 2px;font:inherit;font-size:16px;color:var(--black);border:0;border-bottom:1px solid var(--black);background:none;border-radius:0;outline:none}
-.q input:focus{border-bottom:2px solid var(--navy)}
-.q input::placeholder{color:#A4A7B0}
-.err{font-size:12px;color:#B3261E}
+.q input{width:100%;padding:clamp(9px,1.7svh,13px) 2px;font:inherit;font-size:17px;color:var(--black);caret-color:var(--red);border:0;border-bottom:1px solid var(--black);background:none;border-radius:0;outline:none}
+.q input:focus{border-bottom:2px solid var(--red)}
+.q input::placeholder{color:#A9A59D}
+.q input:-webkit-autofill{-webkit-text-fill-color:var(--black);transition:background-color 99999s}
+.err{margin-top:4px;font-size:12px;color:var(--red)}
 .err:empty{display:none}
-.agree{margin-top:clamp(14px,2.6svh,22px);display:flex;gap:10px;align-items:flex-start;font-size:14px}
-.agree input{width:20px;height:20px;margin-top:1px;accent-color:var(--navy);flex:none}
+.agree{margin-top:clamp(18px,3.2svh,26px);display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.agree input{width:20px;height:20px;margin-top:1px;accent-color:var(--red);flex:none}
 details{margin-top:4px;font-size:12px;color:var(--grey)}
 details summary{cursor:pointer}
-.send{margin-top:clamp(12px,2.2svh,18px);width:100%;min-height:52px;border:0;background:var(--navy);color:var(--white);font-size:16px;letter-spacing:.2em;border-radius:3px;cursor:pointer}
-.send:disabled{opacity:.5}
-.done{text-align:center;padding:36px 0 20px}
+.send{margin-top:clamp(16px,2.8svh,24px);width:100%;min-height:54px;border:0;background:var(--red);color:#fff;font-size:16px;font-weight:600;letter-spacing:.2em;border-radius:3px;cursor:pointer;box-shadow:0 10px 20px rgba(131,25,32,.25)}
+.send:disabled{opacity:.6}
+.done{padding:40px 0 20px}
 .done[hidden],form[hidden]{display:none}
-.done .serif{font-size:21px;line-height:1.6;color:var(--navy)}
+.done .big{font-size:clamp(22px,3.4svh,26px);font-weight:700;line-height:1.5}
 .done p+p{margin-top:12px;font-size:14px;color:var(--grey)}
-.again{margin-top:22px;border:0;background:none;text-decoration:underline;font-size:13px;color:var(--grey);cursor:pointer;min-height:44px}
-.foot{margin-top:clamp(12px,2.2svh,18px);padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--grey);text-align:center;line-height:1.7}
+.again{margin-top:22px;border:0;background:none;padding:0;text-decoration:underline;font-size:13px;color:var(--grey);cursor:pointer;min-height:44px}
+.foot{margin-top:clamp(16px,3svh,26px);padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--grey);line-height:1.7}
 </style>
 <section class="page" id="rsvp">
-  <div class="card rsvp">
-    <h2 class="serif">참석 신청</h2>
+  <div class="onred rsvp">
+    <h2>참석 신청</h2>
     <p class="lead">참석을 희망하시는 분은 아래에 남겨 주세요.</p>
 
     <form id="form" novalidate>
@@ -211,7 +219,7 @@ details summary{cursor:pointer}
     </form>
 
     <div class="done" id="done" hidden tabindex="-1">
-      <p class="serif" id="doneMsg"></p>
+      <p class="big" id="doneMsg"></p>
       <p id="doneSub"></p>
       <button class="again" id="again" type="button">신청 내용 고치기</button>
     </div>
