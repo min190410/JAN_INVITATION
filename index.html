@@ -183,7 +183,8 @@ button{font:inherit;color:inherit}
 .step button:active:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
 .step .num{min-width:50px;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .step .num span{margin-left:2px;font-size:13px;font-weight:400;color:var(--grey)}
-.with{margin-top:clamp(8px,1.4svh,12px);font-size:12.5px;line-height:1.6;color:var(--grey);letter-spacing:-.01em;word-break:keep-all}
+.with{margin:clamp(16px,3svh,26px) calc(50% - min(50vw,215px)) 0;padding:9px 10px;background:var(--red);color:#fff;font-size:12.5px;font-weight:500;line-height:1.5;letter-spacing:-.03em;text-align:center;white-space:nowrap;overflow:hidden;box-sizing:border-box;contain:inline-size}
+.with+.q{margin-top:clamp(10px,1.8svh,16px)}
 .seg{display:flex;gap:6px}
 .seg label{position:relative}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -208,7 +209,6 @@ details summary{cursor:pointer}
 <section class="page" id="rsvp">
   <div class="onred rsvp">
     <h2>참석 신청</h2>
-    <p class="lead">참석을 희망하시는 분은 아래에 남겨 주세요.</p>
 
     <form id="form" novalidate>
       <div class="q">
@@ -221,6 +221,7 @@ details summary{cursor:pointer}
         <input type="tel" id="phone" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000">
         <p class="err" id="e-phone"></p>
       </div>
+      <p class="with" id="withNote"><span>함께 나누고 싶은 분과 편하게 참석하실 수 있도록 자리를 마련했습니다.</span></p>
       <div class="q row">
         <p class="t" id="t-comp">함께 오시는 분</p>
         <div class="step" role="group" aria-labelledby="t-comp">
@@ -230,7 +231,6 @@ details summary{cursor:pointer}
         </div>
         <input type="hidden" id="compCount" value="0">
       </div>
-      <p class="with">함께 나누고 싶은 분과 편하게 참석하실 수 있도록<br>자리를 마련했습니다.</p>
       <label class="agree"><input type="checkbox" id="agree"><span>개인정보 수집·이용에 동의합니다.</span></label>
       <details><summary>내용 보기</summary>수집 항목: 성함, 연락처, 동반 인원 · 이용 목적: 행사 참석 확인과 안내 · 보유 기간: 행사 종료 후 30일</details>
       <p class="err" id="e-agree"></p>
@@ -393,6 +393,16 @@ document.querySelectorAll(".next").forEach(n => n.addEventListener("click", e =>
   while (nextPage && !nextPage.classList.contains("page")) nextPage = nextPage.nextElementSibling;
   if (nextPage && !wrap.classList.contains("locked")) slideTo(nextPage);
 }));
+
+// 동행 안내 문구: 어떤 화면 폭에서도 한 줄에 들어가게 글자 크기를 맞춘다
+function fitNote() {
+  const box = $("withNote"), t = box.firstElementChild;
+  let size = 12.5; box.style.fontSize = size + "px";
+  const room = () => box.clientWidth - 20;
+  while (t.offsetWidth > room() && size > 8) { size -= .25; box.style.fontSize = size + "px"; }
+}
+fitNote(); addEventListener("resize", fitNote);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNote);
 
 // ── 참석 신청
 const form = $("form"), compCount = $("compCount");
