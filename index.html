@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>신년 초대장</title>
 <meta name="claude:search" content="모바일 초대장 웹사이트 시안. 밝은 리넨 종이 배경 위에 놓인 붉은 벨벳 질감의 편지봉투를 누르면 봉투가 열리며 초대 문구가 적힌 편지지가 나오고, 아래로 넘기면 달력으로 표시한 날짜와 장소, 타임라인 형태의 식순, 참석 신청 양식이 한 화면에 한 장씩 이어진다. 밝은 종이색 배경에 검은 글씨와 붉은 포인트를 쓴 세로 화면이다. 모바일 청첩장, RSVP 페이지와 비슷한 형식.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="image" href="assets/c_lite.webp" fetchpriority="high">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
 :root{--red:#831920;--bg:#EEECE7;--white:#FFFFFF;--paper:#FFFFFF;--black:#141414;--grey:#77736C;--line:#D5D1C9;color-scheme:light}
 *{box-sizing:border-box;margin:0}
@@ -29,13 +31,13 @@ button{font:inherit;color:inherit}
 <!-- 1. 봉투와 편지지 -->
 <style>
 #cover{--ew:min(88vw,390px,58svh)}
-.envpos{position:absolute;left:50%;top:50%;width:var(--ew);aspect-ratio:1440/1015;margin-left:calc(var(--ew)/-2);margin-top:calc(var(--ew)*-.3524);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .8s}
+.envpos{position:absolute;left:50%;top:50%;width:var(--ew);aspect-ratio:1440/1015;margin-left:calc(var(--ew)/-2);margin-top:calc(var(--ew)*-.3524);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .35s}
 .envpos.ready{opacity:1}
 .eback,.efront{position:absolute;inset:0;pointer-events:none}
 .eback{z-index:1;filter:drop-shadow(0 22px 22px rgba(60,20,20,.3)) drop-shadow(0 2px 3px rgba(40,10,10,.28))}
 .efront{z-index:3}
 .envpos img{position:absolute;left:0;width:100%;display:block;user-select:none;-webkit-user-drag:none}
-.o-body,.o-front,.c-rest,.c-flap{top:0;height:100%}
+.o-body,.o-front,.c-rest,.c-flap,.c-lite{top:0;height:100%}
 .o-flap{bottom:calc(100% - 1px);transform-origin:50% 100%;opacity:0}
 .envpos:not(.opening) .o-body,.envpos:not(.opening) .o-front{clip-path:inset(1.6% .7% .4% .7%)}
 .c-flap{transform-origin:50% 0}
@@ -68,13 +70,14 @@ button{font:inherit;color:inherit}
 <section class="page" id="cover">
   <div class="envpos" id="env" role="button" tabindex="0" aria-label="초대장 열기">
     <div class="eback">
-      <img class="o-body" src="assets/o_body.webp" alt="">
-      <img class="o-flap" id="oFlap" src="assets/o_flap.webp" alt="">
+      <img class="o-body" fetchpriority="low" src="assets/o_body.webp" alt="">
+      <img class="o-flap" id="oFlap" fetchpriority="low" src="assets/o_flap.webp" alt="">
     </div>
     <div class="efront">
-      <img class="o-front" src="assets/o_front.webp" alt="">
+      <img class="o-front" fetchpriority="low" src="assets/o_front.webp" alt="">
       <img class="c-rest" id="cRest" src="assets/c_rest.webp" alt="">
       <img class="c-flap" id="cFlap" src="assets/c_flap.webp" alt="">
+      <img class="c-lite" id="cLite" src="assets/c_lite.webp" alt="" fetchpriority="high">
     </div>
   </div>
   <p class="hint" id="hint">눌러서 열어 주세요</p>
@@ -297,9 +300,12 @@ const anim = (el, frames, opts) => {
   catch (e) { return Promise.resolve(); }
 };
 
-// 봉투 이미지를 모두 불러온 뒤에 보여 준다
-Promise.all([...env.querySelectorAll("img")].map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve()))
-  .then(() => env.classList.add("ready"));
+// 가벼운 봉투 그림을 먼저 바로 보여 주고, 고화질 그림이 준비되면 티 나지 않게 바꿔 끼운다
+const decoded = i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {});
+const lite = $("cLite");
+decoded(lite).then(() => env.classList.add("ready"));
+const sharp = Promise.all([$("cRest"), $("cFlap")].map(decoded)).then(() => { env.classList.add("ready"); lite.style.display = "none"; });
+const allImgs = Promise.all([sharp, ...[...env.querySelectorAll("img")].filter(i => i !== lite).map(decoded)]);
 
 // 어떤 경우에도 마지막에는 편지지가 제자리에 보이도록 하는 마무리
 function settleLetter() {
@@ -354,6 +360,7 @@ async function revealText() {
 
 async function openEnvelope() {
   if (opened) return; opened = true;
+  await Promise.race([allImgs, wait(6000)]);   // 고화질 그림이 다 오기 전에 눌렀다면 잠깐 기다렸다가 연다
   try { await playOpening(); } catch (e) { /* 움직임이 실패해도 아래에서 편지지를 보여 준다 */ }
   settleLetter();
   await revealText();
