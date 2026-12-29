@@ -218,6 +218,9 @@ button{font:inherit;color:inherit}
 .send:disabled{opacity:.6}
 .done{padding:clamp(20px,4svh,40px) 0 10px}
 .done[hidden],form[hidden]{display:none}
+.rsvp.is-done .send{box-shadow:none}
+@keyframes rsvpIn{from{opacity:0}to{opacity:1}}
+.rsvp.is-done,.rsvp.is-form{animation:rsvpIn .35s ease both}
 .done .big{font-size:clamp(22px,3.4svh,26px);font-weight:700;line-height:1.5;letter-spacing:-.02em;word-break:keep-all}
 .done .msg{margin-top:clamp(10px,2svh,16px);font-size:clamp(14px,2.05svh,15.5px);line-height:1.8;letter-spacing:-.01em;word-break:keep-all}
 .done .edit{display:block;margin-top:clamp(22px,4.2svh,36px);padding:4px 0;border:0;border-bottom:1px solid var(--black);background:none;font:inherit;font-size:13.5px;color:var(--black);cursor:pointer}
@@ -483,6 +486,8 @@ form.addEventListener("submit", async e => {
     }
     $("doneMsg").innerHTML = escapeHtml(name) + " 님,<br>참석 신청이 완료되었습니다.";
     $("rsvpTitle").hidden = true;
+    send.style.boxShadow = "none"; send.blur();
+    { const box = form.closest(".rsvp"); box.classList.remove("is-form"); box.classList.add("is-done"); }
     form.hidden = true; $("done").hidden = false; $("done").focus({ preventScroll: true });
   } catch (err) {
     setErr("e-send", "잠시 후 다시 시도해 주세요. 계속 안 되면 전화로 알려 주세요.");
@@ -499,11 +504,11 @@ const PROFILE = {
   role: "Private Banker",
   groups: [
     ["경력", [
-      [["현대차증권", ""], ["Private Banker", "sub"]],
-      [["리드스톤투자자문 · 와이씨자산운용", ""], ["펀드매니저", "sub"]],
+      [["現 현대차증권", ""], ["Private Banker", "sub"]],
+      [["前 리드스톤투자자문 · 와이씨자산운용", ""], ["펀드매니저", "sub"]],
     ]],
     ["수상", [
-      [["*2025년 하반기 한경 스타워즈", ""], ["대상", "red"], ["(수익률 51.37%)", "sub"]],
+      [["*2025년 하반기 한경 스타워즈", ""], ["대상 (수익률 51.37%)", "red"]],
     ]],
     ["활동", [
       [["서울경제 등", ""], ["칼럼 기고", "sub"]],
@@ -534,22 +539,24 @@ async function makeCard() {
   put(PROFILE.role, M + ow + 14, 176, 24, 400, GREY, 2);
   put(PROFILE.name, M - 3, 292, 84, 700, INK, 12);
   // 본문: 작은 회색 이름표 아래에 글만 놓는다
-  let y = 500;
+  let y = 520;
   for (const [label, lines] of PROFILE.groups) {
-    // 이름표: 사이트의 동행 문구처럼 연한 붉은 바탕에 양끝만 진한 선
-    x.font = `600 21px ${font}`; try { x.letterSpacing = "3px"; } catch (e) {}
-    const lw = x.measureText(label).width + 24;
-    x.fillStyle = "rgba(131,25,32,.14)"; x.fillRect(M, y - 27, lw, 38);
-    x.fillStyle = RED; x.fillRect(M, y - 27, 3, 38); x.fillRect(M + lw - 3, y - 27, 3, 38);
-    put(label, M + 13, y, 21, 600, INK, 3);
+    // 이름표: 연한 붉은 바탕, 앞쪽에만 진한 선. 높이는 글자 크기에 맞춘다
+    const LS = 31;
+    x.font = `700 ${LS}px ${font}`; try { x.letterSpacing = "2px"; } catch (e) {}
+    const lw = x.measureText(label).width + 22;
+    x.fillStyle = "rgba(131,25,32,.14)"; x.fillRect(M, y - LS * .88, lw, LS * 1.06);
+    x.fillStyle = RED; x.fillRect(M, y - LS * .88, 4, LS * 1.06);
+    put(label, M + 14, y, LS, 700, INK, 2);
+    y += 14;
     for (const parts of lines) {
-      y += 58; let px = M;
+      y += 46; let px = M;
       for (const [t, kind] of parts) {
-        px += kind === "red" ? put(t, px, y, 30, 700, RED, 0) : kind === "sub" ? put(t, px, y, 26, 400, GREY, 0) : put(t, px, y, 30, 500, INK, -.6);
-        px += 16;
+        px += kind === "red" ? put(t, px, y, 25, 700, RED, 0) : kind === "sub" ? put(t, px, y, 22, 400, GREY, 0) : put(t, px, y, 25, 500, INK, -.4);
+        px += 12;
       }
     }
-    y += 90;
+    y += 96;
   }
   // 각주
   x.fillStyle = LINE; x.fillRect(M, H - 150, W - M * 2, 2);
@@ -582,7 +589,7 @@ async function shareInvite() {
   btn.disabled = false;
 }
 $("share").addEventListener("click", shareInvite);
-$("again").addEventListener("click", () => { $("rsvpTitle").hidden = false; $("done").hidden = true; form.hidden = false; $("name").focus(); });
+$("again").addEventListener("click", () => { $("send").style.boxShadow = ""; { const box = form.closest(".rsvp"); box.classList.remove("is-done"); box.classList.add("is-form"); } $("rsvpTitle").hidden = false; $("done").hidden = true; form.hidden = false; $("name").focus(); });
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
