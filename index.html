@@ -522,7 +522,7 @@ const PROFILE = {
 };
 async function makeCard() {
   const W = 860, H = 1210, M = 100;
-  const RED = "#831920", BG = "#EEECE7", INK = "#141414", GREY = "#77736C", LINE = "#D5D1C9";
+  const RED = "#831920", BG = "#EEEEEE", INK = "#141414", GREY = "#747474", LINE = "#D3D3D3";
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
   try { await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 40px ${font}`, PROFILE.name))); } catch (e) {}
