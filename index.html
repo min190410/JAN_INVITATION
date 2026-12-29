@@ -513,7 +513,7 @@ const PROFILE = {
     ["수상 및 활동", [
       [["*2025년 하반기 한경 스타워즈", ""], ["대상 (수익률 51.37%)", "red"]],
       [["서울경제 등 칼럼 기고", ""]],
-      [["더현대, 원베일리 등 세미나 출강", ""]],
+      [["더현대, 롯데백화점, 래미안 원베일리 등 세미나 출강", ""]],
     ]],
     ["연락처", [
       [["000-0000-0000", ""]],
@@ -522,7 +522,7 @@ const PROFILE = {
   footnote: "* 한국경제신문 주관 국내 최고 권위의 제도권 전문가들의 실전 주식 투자 대회",
 };
 async function makeCard() {
-  const W = 1080, H = 1330, M = 120;
+  const W = 1080, H = 1300, M = 120;
   const RED = "#831920", BG = "#EEECE7", INK = "#141414", GREY = "#77736C", LINE = "#D5D1C9";
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
@@ -543,22 +543,22 @@ async function makeCard() {
   let y = 438;
   for (const [label, lines] of PROFILE.groups) {
     // 이름표: 사이트의 동행 문구와 같은 모양(연한 붉은 바탕 + 앞쪽 진한 선)
-    const LS = 29, PADX = 15, BOX = Math.round(LS * 1.5);
+    const LS = 26, PADX = 13, BOX = Math.round(LS * 1.5);
     x.font = `500 ${LS}px ${font}`; try { x.letterSpacing = "-0.8px"; } catch (e) {}
     const lw = x.measureText(label).width + PADX * 2 + 4;
     const top = y - Math.round(LS * 1.06);
     x.fillStyle = "rgba(131,25,32,.14)"; x.fillRect(M, top, lw, BOX);
     x.fillStyle = RED; x.fillRect(M, top, 4, BOX);
     put(label, M + 4 + PADX, y, LS, 500, INK, -.8);
-    y += 14;
+    y += 6;
     for (const parts of lines) {
       y += 46; let px = M;
       for (const [t, kind] of parts) {
-        px += kind === "red" ? put(t, px, y, 25, 700, RED, 0) : kind === "sub" ? put(t, px, y, 22, 400, GREY, 0) : put(t, px, y, 25, 500, INK, -.4);
+        px += kind === "red" ? put(t, px, y, 26, 700, RED, 0) : kind === "sub" ? put(t, px, y, 23, 400, GREY, 0) : put(t, px, y, 26, 500, INK, -.5);
         px += 12;
       }
     }
-    y += 96;
+    y += 92;
   }
   // 각주
   x.fillStyle = LINE; x.fillRect(M, H - 150, W - M * 2, 2);
