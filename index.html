@@ -229,16 +229,8 @@ details summary{cursor:pointer}
         </div>
         <input type="hidden" id="compCount" value="0">
       </div>
-      <div class="q row" role="radiogroup" aria-labelledby="t-park">
-        <p class="t" id="t-park">주차</p>
-        <div class="seg">
-          <label><input type="radio" name="park" id="park-yes" value="필요"><span>필요해요</span></label>
-          <label><input type="radio" name="park" id="park-no" value="불필요"><span>필요 없어요</span></label>
-        </div>
-      </div>
-      <p class="err" id="e-park"></p>
       <label class="agree"><input type="checkbox" id="agree"><span>개인정보 수집·이용에 동의합니다.</span></label>
-      <details><summary>내용 보기</summary>수집 항목: 성함, 연락처, 동반 인원, 주차 여부 · 이용 목적: 행사 참석 확인과 안내 · 보유 기간: 행사 종료 후 30일</details>
+      <details><summary>내용 보기</summary>수집 항목: 성함, 연락처, 동반 인원 · 이용 목적: 행사 참석 확인과 안내 · 보유 기간: 행사 종료 후 30일</details>
       <p class="err" id="e-agree"></p>
       <button class="send" id="send" type="submit">신청하기</button>
       <p class="err" id="e-send"></p>
@@ -411,7 +403,6 @@ $("minus").addEventListener("click", () => setCount(+compCount.value - 1));
 $("plus").addEventListener("click", () => setCount(+compCount.value + 1));
 compCount.addEventListener("input", () => setCount(+compCount.value));
 setCount(0);
-for (const id of ["park-yes", "park-no"]) $(id).addEventListener("change", () => setErr("e-park", ""));
 const setErr = (id, msg) => { $(id).textContent = msg || ""; };
 
 $("phone").addEventListener("input", e => {
@@ -427,13 +418,11 @@ form.addEventListener("submit", async e => {
   const check = (bad, errId, msg, el) => { setErr(errId, bad ? msg : ""); if (bad && !first) first = el; };
   check(!name, "e-name", "성함을 적어 주세요.", $("name"));
   check(!/^01\d-\d{3,4}-\d{4}$/.test(phone), "e-phone", "연락처를 010-0000-0000 형식으로 적어 주세요.", $("phone"));
-  const parking = $("park-yes").checked ? "필요" : $("park-no").checked ? "불필요" : "";
-  check(!parking, "e-park", "주차가 필요한지 골라 주세요.", $("park-yes"));
   check(!$("agree").checked, "e-agree", "개인정보 수집·이용에 동의해 주세요.", $("agree"));
   if (first) { first.focus(); return; }
 
   const companions = +compCount.value || 0;
-  const payload = { name, phone, companions, parking, to: guest };
+  const payload = { name, phone, companions, to: guest };
   const send = $("send");
   send.disabled = true; send.textContent = "보내는 중"; setErr("e-send", "");
   try {
