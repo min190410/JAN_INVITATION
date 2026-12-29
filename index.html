@@ -508,7 +508,7 @@ const PROFILE = {
       [["前 리드스톤투자자문 · 와이씨자산운용", ""], ["펀드매니저", "sub"]],
     ]],
     ["운용", [
-      [["다정다익 랩 운용(2026~)", ""]],
+      [["다정다익 랩어카운트 운용 (2026년 출시)", ""]],
     ]],
     ["수상 및 활동", [
       [["*2025년 하반기 한경 스타워즈", ""], ["대상 (수익률 51.37%)", "red"]],
@@ -539,6 +539,7 @@ async function makeCard() {
   const ow = put(PROFILE.org, M, 176, 24, 500, GREY, 3);
   put(PROFILE.role, M + ow + 14, 176, 24, 400, GREY, 2);
   put(PROFILE.name, M - 3, 292, 84, 700, INK, 12);
+  x.fillStyle = RED; x.fillRect(M, 342, W - M * 2, 2);   // 이름 아래 얇은 붉은 선
   // 본문: 작은 회색 이름표 아래에 글만 놓는다
   let y = 438;
   for (const [label, lines] of PROFILE.groups) {
