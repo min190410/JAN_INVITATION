@@ -503,7 +503,7 @@ const PROFILE = {
       [["리드스톤투자자문 · 와이씨자산운용", ""], ["펀드매니저", "sub"]],
     ]],
     ["수상", [
-      [["2025년 하반기 한경 스타워즈", ""], ["대상*", "red"]],
+      [["*2025년 하반기 한경 스타워즈", ""], ["대상", "red"], ["(수익률 51.37%)", "sub"]],
     ]],
     ["활동", [
       [["서울경제 등", ""], ["칼럼 기고", "sub"]],
@@ -530,15 +530,20 @@ async function makeCard() {
     return x.measureText(t).width;
   };
   // 소속과 이름
-  put(PROFILE.org, M, 176, 24, 500, GREY, 3);
+  const ow = put(PROFILE.org, M, 176, 24, 500, GREY, 3);
+  put(PROFILE.role, M + ow + 14, 176, 24, 400, GREY, 2);
   put(PROFILE.name, M - 3, 292, 84, 700, INK, 12);
-  put(PROFILE.role, M, 346, 26, 400, GREY, 2);
   // 본문: 작은 회색 이름표 아래에 글만 놓는다
-  let y = 548;
+  let y = 500;
   for (const [label, lines] of PROFILE.groups) {
-    put(label, M, y, 20, 500, GREY, 4);
+    // 이름표: 사이트의 동행 문구처럼 연한 붉은 바탕에 양끝만 진한 선
+    x.font = `600 21px ${font}`; try { x.letterSpacing = "3px"; } catch (e) {}
+    const lw = x.measureText(label).width + 24;
+    x.fillStyle = "rgba(131,25,32,.14)"; x.fillRect(M, y - 27, lw, 38);
+    x.fillStyle = RED; x.fillRect(M, y - 27, 3, 38); x.fillRect(M + lw - 3, y - 27, 3, 38);
+    put(label, M + 13, y, 21, 600, INK, 3);
     for (const parts of lines) {
-      y += 52; let px = M;
+      y += 58; let px = M;
       for (const [t, kind] of parts) {
         px += kind === "red" ? put(t, px, y, 30, 700, RED, 0) : kind === "sub" ? put(t, px, y, 26, 400, GREY, 0) : put(t, px, y, 30, 500, INK, -.6);
         px += 16;
