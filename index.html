@@ -187,6 +187,11 @@ button{font:inherit;color:inherit}
 .q input{width:100%;padding:clamp(6px,1.2svh,10px) 2px;font:inherit;font-size:16px;color:var(--black);caret-color:var(--red);border:0;border-bottom:1px solid var(--black);background:none;border-radius:0;outline:none}
 .q input:focus{border-bottom:2px solid var(--red)}
 .q input::placeholder{color:#A9A59D}
+.q label small{font-weight:400;color:var(--grey);font-size:12px;letter-spacing:0;margin-left:6px}
+.q textarea{display:block;width:100%;padding:clamp(6px,1.2svh,10px) 2px;font:inherit;font-size:16px;line-height:1.45;color:var(--black);caret-color:var(--red);border:0;border-bottom:1px solid var(--black);background:none;border-radius:0;outline:none;resize:none}
+.q textarea:focus{border-bottom:2px solid var(--red)}
+.q textarea::placeholder{color:#A9A59D;font-size:14px;letter-spacing:-.02em}
+.q.msg{margin-top:clamp(12px,2.3svh,22px)}
 .q input:-webkit-autofill{-webkit-text-fill-color:var(--black);transition:background-color 99999s}
 .q.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:clamp(8px,1.5svh,12px);border-bottom:1px solid var(--line)}
 .q.row .t{font-size:14px}
@@ -261,13 +266,17 @@ button{font:inherit;color:inherit}
         <input type="hidden" id="compCount" value="0">
       </div>
       <p class="with" id="withNote"><span>함께 나누고 싶은 분과 편하게 참석하실 수 있도록 자리를 마련했습니다.</span></p>
+      <div class="q msg">
+        <label for="msg">남기실 말씀<small>선택</small></label>
+        <textarea id="msg" rows="2" maxlength="300" placeholder="궁금하신 점이나 전하고 싶으신 말씀을 편히 적어주세요."></textarea>
+      </div>
       <div class="consent">
         <div class="agree-row">
           <label class="agree"><input type="checkbox" id="agree"><span>개인정보 수집·이용에 동의합니다</span></label>
           <button type="button" class="more" id="more" aria-expanded="false" aria-controls="moreBox">자세히 보기</button>
         </div>
         <dl class="more-box" id="moreBox" hidden>
-          <div><dt>수집 항목</dt><dd>성함, 연락처, 동반 인원</dd></div>
+          <div><dt>수집 항목</dt><dd>성함, 연락처, 동반 인원, 남기실 말씀</dd></div>
           <div><dt>이용 목적</dt><dd>참석 확인 및 행사 안내</dd></div>
           <div><dt>보유 기간</dt><dd>행사 종료 후 30일</dd></div>
         </dl>
@@ -512,7 +521,7 @@ form.addEventListener("submit", async e => {
   if (first) { first.focus(); return; }
 
   const companions = +compCount.value || 0;
-  const payload = { name, phone, companions, to: guest };
+  const payload = { name, phone, companions, message: $("msg").value.trim(), to: guest };
   const send = $("send");
   send.disabled = true; send.textContent = "보내는 중"; setErr("e-send", "");
   try {
