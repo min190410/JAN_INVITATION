@@ -115,6 +115,8 @@ button{font:inherit;color:inherit}
 .cal-grid span.d.on b{display:grid;place-items:center;width:clamp(29px,4.8svh,38px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;font-weight:700;box-shadow:0 6px 14px rgba(131,25,32,.3)}
 .cal-note{margin-top:clamp(14px,3svh,28px);padding-left:14px;border-left:2px solid var(--red);font-size:clamp(14px,2.05svh,16px);line-height:1.9}
 .cal-note b{display:inline-block;width:3.2em;font-weight:600;color:var(--red)}
+.cal-note .addr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-left:calc(3.2*clamp(14px,2.05svh,16px));margin-top:-2px;font-size:13px;line-height:1.6;color:var(--grey);letter-spacing:-.01em}
+.cal-note .copy{flex:none;padding:3px 9px;border:1px solid var(--black);border-radius:2px;background:none;font:inherit;font-size:12px;line-height:1.4;color:var(--black);cursor:pointer}
 .sample{margin-top:14px;font-size:11px;color:var(--grey);text-align:center}
 </style>
 <section class="page" id="when">
@@ -131,9 +133,10 @@ button{font:inherit;color:inherit}
       <span class="d on"><b>31</b></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
     </div>
     <div class="cal-note">
-      <p><b>날짜</b>1월 31일 일요일</p>
-      <p><b>시간</b>오후 ○시</p>
-      <p><b>장소</b>○○○ (주소 미정)</p>
+      <p><b>날짜</b>2027년 1월 31일 일요일</p>
+      <p><b>시간</b>15시 ~ 17시</p>
+      <p><b>장소</b>현대차증권 본사 5층 대회의실</p>
+      <p class="addr"><span id="addr">서울특별시 영등포구 국제금융로2길 28</span><button type="button" class="copy" id="copyAddr">주소 복사</button></p>
     </div>
   </div>
   <p class="next on">식순</p>
@@ -439,6 +442,21 @@ function fitNote() {
 }
 fitNote(); addEventListener("resize", fitNote);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNote);
+
+// 주소 복사
+$("copyAddr").addEventListener("click", async () => {
+  const btn = $("copyAddr"), text = $("addr").textContent;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {   // 예전 방식으로 한 번 더 시도
+      const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", "");
+      t.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(t); t.select();
+      ok = document.execCommand("copy"); t.remove();
+    } catch (e2) {}
+  }
+  btn.textContent = ok ? "복사했습니다" : "복사하지 못했습니다";
+  setTimeout(() => { btn.textContent = "주소 복사"; }, 1600);
+});
 
 // ── 참석 신청
 $("more").addEventListener("click", () => {
