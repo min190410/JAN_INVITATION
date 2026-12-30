@@ -79,10 +79,6 @@ button{font:inherit;color:inherit}
 .ln.on{opacity:1;transform:none}
 .next{position:absolute;left:0;right:0;bottom:clamp(10px,2.4svh,22px);text-align:center;font-size:12px;letter-spacing:.14em;color:var(--black);opacity:0;transition:opacity 1s;cursor:pointer}
 .next.on{opacity:1}
-#rsvp .next{opacity:0;pointer-events:none}
-#rsvp .rsvp.is-done ~ .next{opacity:1;pointer-events:auto}
-#newyear{padding:0;background:#831920;overflow:hidden}
-#snow{position:absolute;inset:0;width:100%;height:100%;display:block}
 .next::after{content:"";display:block;width:8px;height:8px;margin:6px auto 0;border-right:1.5px solid var(--red);border-bottom:1.5px solid var(--red);transform:rotate(45deg)}
 </style>
 <section class="page" id="cover">
@@ -320,11 +316,6 @@ button{font:inherit;color:inherit}
     </div>
 
   </div>
-  <p class="next" id="next4">새해 인사</p>
-</section>
-
-<section class="page" id="newyear" aria-label="새해 인사">
-  <canvas id="snow" role="img" aria-label="붉은 바탕에 눈이 내려 쌓이고, 눈 위에 HAPPY NEW YEAR 라고 새겨집니다."></canvas>
 </section>
 </div>
 </main>
@@ -444,7 +435,6 @@ function endSlide(top) {
   wrap.scrollTop = top;                       // 실제 위치를 먼저 옮긴 뒤
   if (sliding) { sliding.cancel(); sliding = null; }   // 같은 순간에 임시 이동을 풀어 깜빡임이 없게 함
   requestAnimationFrame(() => { wrap.style.scrollSnapType = ""; wrap.style.overflowY = ""; });
-  watchSnow();
 }
 function slideTo(el, ms = CONFIG.slideMs) {
   if (reduce) { el.scrollIntoView(); return; }
@@ -459,208 +449,6 @@ function slideTo(el, ms = CONFIG.slideMs) {
   a.finished.then(done).catch(done);
   setTimeout(done, ms + 500);          // 움직임이 중간에 멈춰도 다음 장으로 넘어간 상태로 마무리한다
 }
-
-// ── 새해 인사: 붉은 바닥에 눈이 내려 쌓이고, 그 위에 글자를 눌러 새긴다 ──
-const Snow = (() => {
-  const cv = $("snow"), page = $("newyear");
-  let W = 0, H = 0, D = 1, ctx, acc, actx, groove, gctx, core, cctx, tmp, tctx, ground, baked = null;
-  let started = false, running = false, t0 = 0, last = 0, flakes = [], strokes = [], total = 0, drawn = 0, raf = 0;
-  const RED = "#831920", rnd = (a, b) => a + Math.random() * (b - a);
-  const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
-  const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-
-  // 눈송이 하나의 모양(가운데가 진하고 가장자리가 흐린 점)
-  const dot = mk(64, 64); {
-    const g = dot.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.35, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  }
-
-  // 글자의 뼈대: 높이 1 기준의 한 줄 획 (손가락으로 눈 위에 쓰듯 한 획씩)
-  const arc = (cx, cy, r, a0, a1, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
-  const bowl = [[0, 0], [.3, 0], ...arc(.3, .26, .26, -Math.PI / 2, Math.PI / 2), [0, .52]];
-  const GLYPH = {
-    H: { w: .62, s: [[[0, 0], [0, 1]], [[.62, 0], [.62, 1]], [[0, .5], [.62, .5]]] },
-    A: { w: .72, s: [[[0, 1], [.36, 0], [.72, 1]], [[.13, .64], [.59, .64]]] },
-    P: { w: .56, s: [[[0, 1], [0, 0]], bowl] },
-    Y: { w: .66, s: [[[0, 0], [.33, .48]], [[.66, 0], [.33, .48], [.33, 1]]] },
-    N: { w: .62, s: [[[0, 1], [0, 0], [.62, 1], [.62, 0]]] },
-    E: { w: .52, s: [[[.52, 0], [0, 0], [0, 1], [.52, 1]], [[0, .5], [.44, .5]]] },
-    W: { w: .88, s: [[[0, 0], [.22, 1], [.44, .15], [.66, 1], [.88, 0]]] },
-    R: { w: .58, s: [[[0, 1], [0, 0]], bowl, [[.24, .52], [.56, 1]]] },
-    " ": { w: .36, s: [] },
-  };
-  const GAP = .2, LINES = ["HAPPY", "NEW YEAR"];
-  const lineWidth = t => [...t].reduce((w, ch, i) => w + GLYPH[ch].w + (i ? GAP : 0), 0);
-
-  function layout() {
-    const size = Math.min(W * .84 / lineWidth(LINES[1]), H * .1), lead = size * 1.6;
-    const top = H / 2 - (size + lead * (LINES.length - 1)) / 2;
-    strokes = []; total = 0;
-    LINES.forEach((text, li) => {
-      let x = W / 2 - lineWidth(text) * size / 2; const y = top + li * lead;
-      for (const ch of text) {
-        for (const st of GLYPH[ch].s) {
-          const pts = st.map(([px, py]) => [x + px * size, y + py * size]);
-          let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-          strokes.push({ pts, len, at: total }); total += len + size * .25;      // 획 사이에 손을 떼는 짧은 틈
-        }
-        x += (GLYPH[ch].w + GAP) * size;
-      }
-    });
-    return size;
-  }
-
-  let pen = 8;
-  function setup() {
-    D = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.round(page.clientWidth * D); H = Math.round(page.clientHeight * D);
-    cv.width = W; cv.height = H; ctx = cv.getContext("2d");
-    acc = mk(W, H); actx = acc.getContext("2d");
-    groove = mk(W, H); gctx = groove.getContext("2d");
-    core = mk(W, H); cctx = core.getContext("2d");
-    tmp = mk(W, H); tctx = tmp.getContext("2d");
-    // 붉은 바닥: 가운데가 조금 밝고 가장자리가 어두운 벨벳 느낌 + 고운 결
-    ground = mk(W, H); const g = ground.getContext("2d");
-    const gr = g.createRadialGradient(W / 2, H * .45, 0, W / 2, H * .5, Math.hypot(W, H) * .62);
-    gr.addColorStop(0, "#96202a"); gr.addColorStop(.6, RED); gr.addColorStop(1, "#5d1016");
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    const n = mk(160, 160), ng = n.getContext("2d"), im = ng.createImageData(160, 160);
-    for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 16; }
-    ng.putImageData(im, 0, 0); g.globalCompositeOperation = "overlay"; g.fillStyle = g.createPattern(n, "repeat"); g.fillRect(0, 0, W, H);
-    pen = layout() * .2;
-    flakes = []; drawn = 0; baked = null;
-  }
-
-  // 눈 표면: 순백이 아니라 아주 옅은 푸른 그늘과 얼룩이 있어야 새긴 자리가 도드라진다
-  function snowSurface(alpha) {
-    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = "#f7f9fc"; ctx.fillRect(0, 0, W, H); ctx.restore();
-  }
-  let mottle = null;
-  function makeMottle() {
-    const m = mk(Math.ceil(W / 14), Math.ceil(H / 14)), g = m.getContext("2d"), im = g.createImageData(m.width, m.height);
-    for (let i = 0; i < im.data.length; i += 4) { const v = 205 + Math.random() * 50; im.data[i] = v - 6; im.data[i + 1] = v - 2; im.data[i + 2] = Math.min(255, v + 5); im.data[i + 3] = 255; }
-    g.putImageData(im, 0, 0);
-    mottle = mk(W, H); const mg = mottle.getContext("2d"); mg.imageSmoothingEnabled = true; mg.imageSmoothingQuality = "high";
-    mg.filter = `blur(${6 * D}px)`; mg.drawImage(m, 0, 0, W, H); mg.filter = "none";
-    const sp = mk(128, 128), sg = sp.getContext("2d"), si = sg.createImageData(128, 128);       // 반짝이는 고운 입자
-    for (let i = 0; i < si.data.length; i += 4) { const on = Math.random() < .06; si.data[i] = si.data[i + 1] = si.data[i + 2] = on ? 255 : 120; si.data[i + 3] = on ? 60 : 10; }
-    sg.putImageData(si, 0, 0); mg.fillStyle = mg.createPattern(sp, "repeat"); mg.fillRect(0, 0, W, H);
-  }
-
-  function spawn(count, ambient) {
-    for (let i = 0; i < count; i++) {
-      const x = rnd(-.05, 1.05) * W, y = rnd(-.05, 1.05) * H;
-      flakes.push({ x, y, z: 1, v: rnd(.55, 1.0), r: rnd(5, 15) * D, drift: rnd(-1, 1), ambient });
-    }
-  }
-
-  function strokeUpTo(target) {            // 지금까지 그린 길이 → target 까지 이어서 새긴다
-    for (const c of [gctx, cctx]) { c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = "#fff"; }
-    gctx.lineWidth = pen; cctx.lineWidth = pen * .44;
-    for (const st of strokes) {
-      const a = Math.max(drawn, st.at) - st.at, b = Math.min(target, st.at + st.len) - st.at;
-      if (b <= a) continue;
-      let walked = 0;
-      for (const c of [gctx, cctx]) c.beginPath();
-      for (let i = 1; i < st.pts.length; i++) {
-        const [x0, y0] = st.pts[i - 1], [x1, y1] = st.pts[i], seg = Math.hypot(x1 - x0, y1 - y0);
-        const s0 = Math.max(a, walked), s1 = Math.min(b, walked + seg);
-        if (s1 > s0 || (seg === 0)) {
-          const p = (s0 - walked) / seg, q = (s1 - walked) / seg;
-          for (const c of [gctx, cctx]) { c.moveTo(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); c.lineTo(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q); }
-        }
-        walked += seg;
-      }
-      gctx.stroke(); cctx.stroke();
-    }
-    drawn = target;
-  }
-
-  function tinted(mask, color, dx = 0, dy = 0, cut = null) {   // 가면(mask) 모양을 color 로 칠한 그림을 tmp 에 만든다
-    tctx.globalCompositeOperation = "source-over"; tctx.clearRect(0, 0, W, H); tctx.drawImage(mask, dx, dy);
-    if (cut) { tctx.globalCompositeOperation = cut.op; tctx.drawImage(cut.mask, cut.dx || 0, cut.dy || 0); }
-    tctx.globalCompositeOperation = "source-in"; tctx.fillStyle = color; tctx.fillRect(0, 0, W, H);
-    tctx.globalCompositeOperation = "source-over";
-    return tmp;
-  }
-  let sm = null, sctx = null;
-  function soft(src, f) {                  // 줄였다가 다시 늘려서 가장자리를 부드럽게 번지게 한다
-    const w = Math.ceil(W / f), h = Math.ceil(H / f);
-    if (!sm || sm.width !== w || sm.height !== h) { sm = mk(w, h); sctx = sm.getContext("2d"); sctx.imageSmoothingQuality = "high"; }
-    sctx.clearRect(0, 0, w, h); sctx.drawImage(src, 0, 0, w, h);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(sm, 0, 0, W, H);
-  }
-  function drawEngraving() {               // 빛은 왼쪽 위에서 온다고 보고, 파인 자리의 그늘과 빛을 겹쳐 그린다
-    const e = pen * .2, out = { op: "destination-out", mask: groove };
-    soft(tinted(groove, "rgba(255,255,255,.85)", -e * .7, -e * .9, out), 2.5 * D);                 // 바깥 위·왼쪽: 밀려 올라온 눈의 밝은 턱
-    soft(tinted(groove, "rgba(74,88,118,.30)", e * .8, e * 1.1, out), 3 * D);                      // 바깥 아래·오른쪽: 턱이 드리운 옅은 그늘
-    ctx.drawImage(tinted(groove, "#dfe5ee"), 0, 0);                                                // 눌려서 파인 바닥(그늘진 눈)
-    soft(tinted(core, "rgba(131,25,32,.86)"), 1.6 * D);                                            // 가장 깊은 곳: 눈 아래의 붉은 바닥이 드러난다
-    soft(tinted(groove, "rgba(30,38,64,.62)", 0, 0, { op: "destination-out", mask: groove, dx: e * 1.25, dy: e * 1.65 }), 2.2 * D);   // 안쪽 위·왼쪽 벽이 만든 그림자
-    soft(tinted(groove, "rgba(255,255,255,.95)", 0, 0, { op: "destination-out", mask: groove, dx: -e * .8, dy: -e * 1.05 }), 2 * D);  // 안쪽 아래·오른쪽 벽이 받는 빛
-  }
-
-  const T_VEIL0 = 2.6, T_VEIL1 = 5.2, T_TEXT = 5.6, TEXT_SEC = 3.6;
-  function frame(now) {
-    if (!running) return;
-    const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-    const textDone = t > T_TEXT + TEXT_SEC + .2;
-    // 1) 바닥
-    if (baked) ctx.drawImage(baked, 0, 0);
-    else {
-      ctx.drawImage(ground, 0, 0);
-      ctx.drawImage(acc, 0, 0);
-      const veil = ease((t - T_VEIL0) / (T_VEIL1 - T_VEIL0));
-      if (veil > 0) { snowSurface(veil); if (!mottle) makeMottle(); ctx.save(); ctx.globalAlpha = veil * .5; ctx.globalCompositeOperation = "multiply"; ctx.drawImage(mottle, 0, 0); ctx.restore(); }
-      if (t > T_TEXT) { strokeUpTo(total * ease((t - T_TEXT) / TEXT_SEC) ** .9); drawEngraving(); }
-      if (textDone) { baked = mk(W, H); baked.getContext("2d").drawImage(cv, 0, 0); }
-    }
-    // 2) 내리는 눈: 화면 앞(크고 흐림)에서 바닥(작고 또렷)으로 멀어진다
-    const heavy = t < T_VEIL1 ? ease(t / 1.2) : 0;
-    const rate = heavy * 520 + (t >= T_VEIL1 ? 22 : 0);                          // 초당 눈송이 수
-    let n = rate * dt; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
-    spawn(n, t >= T_VEIL1);
-    const cx = W / 2, cy = H / 2;
-    for (let i = flakes.length - 1; i >= 0; i--) {
-      const f = flakes[i]; f.z -= f.v * dt;
-      if (f.z <= 0) {
-        if (!f.ambient) { const r = f.r * rnd(1.5, 2.6); actx.globalAlpha = rnd(.35, .7); actx.drawImage(dot, f.x - r, f.y - r, r * 2, r * 2); }
-        flakes.splice(i, 1); continue;
-      }
-      const k = f.z * f.z, sx = f.x + (f.x - cx) * k * .55 + f.drift * k * 26 * D, sy = f.y + (f.y - cy) * k * .55 - k * 40 * D;
-      const r = f.r * (1 + k * 4.2);
-      ctx.globalAlpha = (f.ambient ? .75 : .9) * (1 - k * .72);
-      ctx.drawImage(dot, sx - r, sy - r, r * 2, r * 2);
-    }
-    ctx.globalAlpha = 1;
-    raf = requestAnimationFrame(frame);
-  }
-
-  function finalState() {                  // 움직임을 줄인 설정: 완성된 모습만 보여 준다
-    ctx.drawImage(ground, 0, 0); snowSurface(1); makeMottle();
-    ctx.save(); ctx.globalAlpha = .5; ctx.globalCompositeOperation = "multiply"; ctx.drawImage(mottle, 0, 0); ctx.restore();
-    strokeUpTo(total); drawEngraving();
-  }
-  function play() {
-    if (!started) {
-      started = true; setup();
-      if (reduce) { finalState(); return; }
-      t0 = performance.now(); last = t0;
-    } else if (reduce) return;
-    else { const paused = performance.now() - last; t0 += paused; last = performance.now(); }   // 멈춰 있던 시간만큼 뒤로 민다
-    if (!running) { running = true; raf = requestAnimationFrame(frame); }
-  }
-  function pause() { running = false; cancelAnimationFrame(raf); }
-  return { play, pause, page, get started() { return started; } };
-})();
-function watchSnow() {
-  const here = Math.abs(wrap.scrollTop - Snow.page.offsetTop) < 4;
-  here ? Snow.play() : Snow.pause();
-}
-wrap.addEventListener("scroll", () => { if (!sliding) watchSnow(); }, { passive: true });
-addEventListener("resize", () => { if (!Snow.started) return; });
-
 // 손으로 쓸어 넘기거나 마우스 휠을 굴려도 같은 방식으로 한 장씩 부드럽게 넘어간다
 const pages = [...document.querySelectorAll(".page")];
 const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && document.activeElement.type !== "checkbox" && document.activeElement.type !== "radio";
