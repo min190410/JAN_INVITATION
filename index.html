@@ -148,15 +148,15 @@ button{font:inherit;color:inherit}
 .tl{padding:0 8px}
 .tl h2{font-size:clamp(30px,5svh,38px);font-weight:700;line-height:1}
 .tl .ev{margin-top:10px;font-size:14px;color:var(--grey);letter-spacing:.06em}
-.tline{list-style:none;padding:0;margin-top:clamp(14px,3svh,30px);border-top:1px solid var(--black)}
-.tline li{display:grid;grid-template-columns:64px 1fr;align-items:baseline;padding:clamp(6px,1.45svh,14px) 0;border-bottom:1px solid var(--line)}
-.tline li:last-child{border-bottom:1px solid var(--black)}
-.tline time{font-size:clamp(13px,1.9svh,14.5px);font-weight:600;color:var(--red);font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.tline .dot{display:none}
+.tline{list-style:none;padding:0;margin-top:clamp(16px,3.2svh,32px);position:relative}
+.tline::before{content:"";position:absolute;left:64px;top:10px;bottom:10px;width:1px;background:rgba(20,20,20,.3)}
+.tline li{position:relative;display:grid;grid-template-columns:50px 29px 1fr;align-items:baseline;padding:clamp(6px,1.5svh,15px) 0}
+.tline time{font-size:clamp(12.5px,1.85svh,14px);font-weight:500;color:var(--black);font-variant-numeric:tabular-nums;letter-spacing:.01em;text-align:right}
+.tline .dot{justify-self:center;width:7px;height:7px;border-radius:50%;background:var(--red);transform:translateY(-1px);position:relative;z-index:1}
 .tline .what{font-size:clamp(15px,2.2svh,17px);font-weight:600;letter-spacing:-.02em;word-break:keep-all}
-.tline .sub{display:block;font-size:clamp(12px,1.75svh,13.5px);line-height:1.5;font-weight:400;color:var(--grey);letter-spacing:-.02em}
-.tline .sub:first-of-type{margin-top:2px}
-.tnote{margin-top:clamp(10px,2svh,18px);font-size:min(11.5px,3vw);line-height:1.5;color:var(--black);letter-spacing:-.03em;word-break:keep-all}
+.tline .sub{display:block;font-size:clamp(12px,1.7svh,13px);line-height:1.5;font-weight:400;color:var(--grey);letter-spacing:-.02em}
+.tline .sub:first-of-type{margin-top:3px}
+.tnote{margin-top:clamp(12px,2.2svh,20px);font-size:min(11.5px,3vw);line-height:1.5;color:var(--black);letter-spacing:-.03em;word-break:keep-all}
 </style>
 <section class="page" id="program">
   <div class="onred tl">
