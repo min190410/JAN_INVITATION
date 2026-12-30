@@ -154,8 +154,9 @@ button{font:inherit;color:inherit}
 .tline time{font-size:clamp(12.5px,1.85svh,14px);font-weight:500;color:var(--black);font-variant-numeric:tabular-nums;letter-spacing:.01em;text-align:right}
 .tline .dot{justify-self:center;width:7px;height:7px;border-radius:50%;background:var(--red);transform:translateY(-1px);position:relative;z-index:1}
 .tline .what{font-size:clamp(15px,2.2svh,17px);font-weight:600;letter-spacing:-.02em;word-break:keep-all}
-.tline .sub{display:block;font-size:clamp(12px,1.7svh,13px);line-height:1.5;font-weight:400;color:var(--grey);letter-spacing:-.02em}
-.tline .sub:first-of-type{margin-top:3px}
+.tline .sub{display:block;font-size:clamp(12px,1.7svh,13px);line-height:1.5;font-weight:400;color:var(--black);letter-spacing:-.02em}
+.tline .sub:first-of-type{margin-top:5px}
+.tline .hl{display:inline-block;padding:1px 7px;margin-left:-2px;background:rgba(131,25,32,.14);border-left:2px solid var(--red);border-right:2px solid var(--red);line-height:1.35}
 .tnote{margin-top:clamp(12px,2.2svh,20px);font-size:min(11.5px,3vw);line-height:1.5;color:var(--black);letter-spacing:-.03em;word-break:keep-all}
 </style>
 <section class="page" id="program">
@@ -164,9 +165,9 @@ button{font:inherit;color:inherit}
     <ol class="tline">
       <li><time>~15:00</time><span class="dot"></span><span class="what">맞이 인사</span></li>
       <li><time>15:00</time><span class="dot"></span><span class="what">오늘의 자리 소개</span></li>
-      <li class="key"><time>15:10</time><span class="dot"></span><span class="what">성과 회고<span class="sub">2026년 증시 회고</span><span class="sub">2026년 다정다익 랩 성과 보고</span></span></li>
-      <li class="key"><time>15:30</time><span class="dot"></span><span class="what">시장 분석<span class="sub">국내외 경제 동향</span><span class="sub">주요 시황 브리핑</span></span></li>
-      <li class="key"><time>16:00</time><span class="dot"></span><span class="what">미래 전략<span class="sub">2027년 시장 전망</span><span class="sub">2027년 다정다익 랩 운용 전략</span></span></li>
+      <li class="key"><time>15:10</time><span class="dot"></span><span class="what"><span class="hl">성과 회고</span><span class="sub">2026년 증시 회고</span><span class="sub">2026년 다정다익 랩 성과 보고</span></span></li>
+      <li class="key"><time>15:30</time><span class="dot"></span><span class="what"><span class="hl">시장 분석</span><span class="sub">국내외 경제 동향</span><span class="sub">주요 시황 브리핑</span></span></li>
+      <li class="key"><time>16:00</time><span class="dot"></span><span class="what"><span class="hl">미래 전략</span><span class="sub">2027년 시장 전망</span><span class="sub">2027년 다정다익 랩 운용 전략</span></span></li>
       <li><time>16:20</time><span class="dot"></span><span class="what">질의응답</span></li>
       <li><time>17:00</time><span class="dot"></span><span class="what">마무리</span></li>
     </ol>
