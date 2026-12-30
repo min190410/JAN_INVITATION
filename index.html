@@ -377,6 +377,20 @@ async function openEnvelope() {
   await wait(700);
   $("next1").classList.add("on");      // 자동으로 넘어가지 않고, "일정 안내"를 누르면 내려감
 }
+// 화면이 새로 고쳐지면서 아래 장에 머문 채 다시 시작된 경우: 봉투를 건너뛰고 바로 넘길 수 있게 한다
+function skipOpening() {
+  if (opened || wrap.scrollTop < 8) return;
+  opened = true; revealed = true;
+  $("hint").classList.add("off");
+  settleLetter();
+  letter.querySelectorAll(".ln").forEach(ln => ln.classList.add("on"));
+  wrap.classList.remove("locked");
+  $("next1").classList.add("on");
+  const h = wrap.clientHeight; wrap.scrollTop = Math.round(wrap.scrollTop / h) * h;
+}
+wrap.addEventListener("scroll", skipOpening, { passive: true });
+addEventListener("load", skipOpening); addEventListener("pageshow", skipOpening);
+[0, 300, 1200].forEach(t => setTimeout(skipOpening, t));
 env.addEventListener("click", openEnvelope);
 env.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); } });
 
@@ -396,7 +410,9 @@ function slideTo(el, ms = CONFIG.slideMs) {
   const a = track.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(0,${-dist}px,0)` }],
     { duration: ms, easing: "cubic-bezier(.45,.05,.2,1)", fill: "forwards" });
   sliding = a;
-  a.finished.then(() => { if (sliding === a) endSlide(to); }).catch(() => {});
+  const done = () => { if (sliding === a) endSlide(to); };
+  a.finished.then(done).catch(done);
+  setTimeout(done, ms + 500);          // 움직임이 중간에 멈춰도 다음 장으로 넘어간 상태로 마무리한다
 }
 // 손으로 쓸어 넘기거나 마우스 휠을 굴려도 같은 방식으로 한 장씩 부드럽게 넘어간다
 const pages = [...document.querySelectorAll(".page")];
