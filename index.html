@@ -207,7 +207,7 @@ button{font:inherit;color:inherit}
 .q textarea{word-break:keep-all}
 .q .box{position:relative;margin-top:clamp(5px,1svh,8px)}
 .q .box textarea{margin-top:0}
-.q .box .ph{position:absolute;left:10px;right:10px;top:calc(clamp(6px,1.1svh,9px) + 1px);margin:0;font-size:min(15px,4vw);line-height:calc(16px * 1.45);color:#A9A59D;letter-spacing:-.02em;word-break:keep-all;pointer-events:none}
+.q .box .ph{position:absolute;left:10px;right:10px;top:calc(clamp(6px,1.1svh,9px) + 4px);margin:0;font-size:min(15px,4vw);line-height:1.6;color:#A9A59D;letter-spacing:-.03em;white-space:nowrap;pointer-events:none}
 .q .box textarea:not(:placeholder-shown) + .ph{display:none}
 .q textarea::placeholder{color:#A9A59D;font-size:min(14px,3.6vw);letter-spacing:-.03em}
 @media (max-height:600px){.q{margin-top:11px}.q.msg{margin-top:9px}.consent{margin-top:13px}}
@@ -503,6 +503,8 @@ fitNote(); addEventListener("resize", fitNote);
 // 남기실 말씀 칸: 안내 글씨가 다 들어가는 높이로 맞춘다
 function fitMsg() {
   const t = $("msg"), ph = $("msgHelp"), cs = getComputedStyle(t);
+  let size = 15; ph.style.fontSize = size + "px";                    // 긴 문장이 한 줄에 들어올 때까지만 글씨를 줄인다
+  while (ph.scrollWidth > ph.clientWidth && size > 8) { size -= .25; ph.style.fontSize = size + "px"; }
   t.style.minHeight = Math.ceil(ph.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2) + "px";
 }
 fitMsg(); addEventListener("resize", fitMsg);
