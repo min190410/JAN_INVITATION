@@ -30,6 +30,7 @@ button{font:inherit;color:inherit}
 
 <!-- 1. 봉투와 편지지 -->
 <style>
+#cover:not(.opened){cursor:pointer}
 #cover{--ew:min(88vw,390px,58svh)}
 .envpos{position:absolute;left:50%;top:50%;width:var(--ew);aspect-ratio:1440/1015;margin-left:calc(var(--ew)/-2);margin-top:calc(var(--ew)*-.3524);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .35s}
 .envpos.ready{opacity:1}
@@ -115,8 +116,8 @@ button{font:inherit;color:inherit}
 .cal-grid span.d.on b{display:grid;place-items:center;width:clamp(29px,4.8svh,38px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;font-weight:700;box-shadow:0 6px 14px rgba(131,25,32,.3)}
 .cal-note{margin-top:clamp(14px,3svh,28px);padding-left:14px;border-left:2px solid var(--red);font-size:clamp(14px,2.05svh,16px);line-height:1.9}
 .cal-note b{display:inline-block;width:3.2em;font-weight:600;color:var(--red)}
-.cal-note .addr{padding-left:calc(3.2*clamp(14px,2.05svh,16px));margin-top:-2px;font-size:min(12.5px,3.25vw);line-height:1.6;color:var(--grey);letter-spacing:-.03em;white-space:nowrap}
-.cal-note .copy{display:inline-block;vertical-align:baseline;margin-left:6px;padding:0 5px;border:1px solid var(--grey);border-radius:2px;background:none;font:inherit;font-size:min(11.5px,3vw);line-height:1.35;letter-spacing:-.03em;color:var(--black);cursor:pointer}
+.cal-note .addr{padding-left:calc(3.2*clamp(14px,2.05svh,16px));margin-top:-2px;font-size:min(12.5px,3.25vw);line-height:1.6;color:var(--grey);letter-spacing:-.03em;white-space:nowrap;display:flex;align-items:center}
+.cal-note .copy{flex:none;margin-left:6px;padding:0 5px;border:1px solid var(--grey);border-radius:2px;background:none;font:inherit;font-size:min(11.5px,3vw);line-height:1.35;letter-spacing:-.03em;color:var(--black);cursor:pointer}
 .sample{margin-top:14px;font-size:11px;color:var(--grey);text-align:center}
 </style>
 <section class="page" id="when">
@@ -147,27 +148,31 @@ button{font:inherit;color:inherit}
 .tl{padding:0 8px}
 .tl h2{font-size:clamp(30px,5svh,38px);font-weight:700;line-height:1}
 .tl .ev{margin-top:10px;font-size:14px;color:var(--grey);letter-spacing:.06em}
-.tline{list-style:none;padding:0;margin-top:clamp(26px,5svh,46px);position:relative}
+.tline{list-style:none;padding:0;margin-top:clamp(14px,3svh,30px);position:relative}
 .tline::before{content:"";position:absolute;left:57px;top:12px;bottom:12px;width:1px;background:rgba(20,20,20,.28)}
-.tline li{position:relative;display:grid;grid-template-columns:44px 27px 1fr;align-items:baseline;padding:clamp(14px,3.1svh,27px) 0}
+.tline li{position:relative;display:grid;grid-template-columns:44px 27px 1fr;align-items:baseline;padding:clamp(5px,1.4svh,15px) 0}
 .tline time{font-size:12px;color:var(--grey);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-align:right}
 .tline .dot{justify-self:center;width:8px;height:8px;border-radius:50%;background:var(--bg);border:1.5px solid var(--red);transform:translateY(-1px);position:relative;z-index:1}
 .tline li.key .dot{background:var(--red);box-shadow:0 0 0 4px rgba(131,25,32,.14)}
 .tline .what{font-size:clamp(15px,2.2svh,17px);font-weight:500;letter-spacing:-.02em;word-break:keep-all}
 .tline li.key .what{font-weight:700}
-.tline .who{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--grey)}
+.tline .sub{display:block;font-size:clamp(12px,1.75svh,13.5px);line-height:1.5;font-weight:400;color:var(--grey);letter-spacing:-.02em}
+.tline .sub:first-of-type{margin-top:2px}
+.tnote{margin-top:clamp(10px,2svh,20px);font-size:min(11.5px,3vw);line-height:1.5;color:var(--grey);letter-spacing:-.03em;word-break:keep-all}
 </style>
 <section class="page" id="program">
   <div class="onred tl">
     <h2>식순</h2>
     <ol class="tline">
-      <li><time>○○:○○</time><span class="dot"></span><span class="what">맞이 인사</span></li>
-      <li class="key"><time>○○:○○</time><span class="dot"></span><span class="what">2026년 증시 회고</span></li>
-      <li class="key"><time>○○:○○</time><span class="dot"></span><span class="what">2026년 다정다익 랩 성과 보고</span></li>
-      <li class="key"><time>○○:○○</time><span class="dot"></span><span class="what">2027년 시장 전망 및 운용 전략 발표</span></li>
-      <li><time>○○:○○</time><span class="dot"></span><span class="what">질의응답</span></li>
-      <li><time>○○:○○</time><span class="dot"></span><span class="what">마무리</span></li>
+      <li><time>~15:00</time><span class="dot"></span><span class="what">맞이 인사</span></li>
+      <li><time>15:00</time><span class="dot"></span><span class="what">오늘의 자리 소개</span></li>
+      <li class="key"><time>15:10</time><span class="dot"></span><span class="what">성과 회고<span class="sub">2026년 증시 회고</span><span class="sub">2026년 다정다익 랩 성과 보고</span></span></li>
+      <li class="key"><time>15:30</time><span class="dot"></span><span class="what">시장 분석<span class="sub">국내외 경제 동향</span><span class="sub">주요 시황 브리핑</span></span></li>
+      <li class="key"><time>16:00</time><span class="dot"></span><span class="what">미래 전략<span class="sub">2027년 시장 전망</span><span class="sub">2027년 다정다익 랩 운용 전략</span></span></li>
+      <li><time>16:20</time><span class="dot"></span><span class="what">질의응답</span></li>
+      <li><time>17:00</time><span class="dot"></span><span class="what">마무리</span></li>
     </ol>
+    <p class="tnote">각 세션의 진행 시간은 현장 상황에 따라 유동적으로 조정될 수 있습니다.</p>
   </div>
   <p class="next on">참석 신청</p>
 </section>
@@ -368,7 +373,7 @@ async function revealText() {
 }
 
 async function openEnvelope() {
-  if (opened) return; opened = true;
+  if (opened) return; opened = true; $("cover").classList.add("opened");
   await Promise.race([allImgs, wait(6000)]);   // 고화질 그림이 다 오기 전에 눌렀다면 잠깐 기다렸다가 연다
   try { await playOpening(); } catch (e) { /* 움직임이 실패해도 아래에서 편지지를 보여 준다 */ }
   settleLetter();
@@ -380,7 +385,7 @@ async function openEnvelope() {
 // 화면이 새로 고쳐지면서 아래 장에 머문 채 다시 시작된 경우: 봉투를 건너뛰고 바로 넘길 수 있게 한다
 function skipOpening() {
   if (opened || wrap.scrollTop < 8) return;
-  opened = true; revealed = true;
+  opened = true; revealed = true; $("cover").classList.add("opened");
   $("hint").classList.add("off");
   settleLetter();
   letter.querySelectorAll(".ln").forEach(ln => ln.classList.add("on"));
@@ -391,7 +396,7 @@ function skipOpening() {
 wrap.addEventListener("scroll", skipOpening, { passive: true });
 addEventListener("load", skipOpening); addEventListener("pageshow", skipOpening);
 [0, 300, 1200].forEach(t => setTimeout(skipOpening, t));
-env.addEventListener("click", openEnvelope);
+$("cover").addEventListener("click", openEnvelope);   // 첫 화면 어디를 눌러도 열린다
 env.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); } });
 
 // 다음 장으로 천천히 미끄러지듯 넘기기
