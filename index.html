@@ -255,6 +255,9 @@ button{font:inherit;color:inherit}
 .done .share{display:block;margin-top:clamp(14px,2.6svh,22px);padding:9px 16px;border:0;border-radius:3px;background:var(--red);color:#fff;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:.02em;cursor:pointer}
 .done .share:disabled{opacity:.6}
 .done .share[hidden]{display:none}
+.done .savefail{margin-top:14px;padding:8px 10px;border-left:2px solid var(--red);background:rgba(131,25,32,.12);font-size:13px;line-height:1.5}
+.done .savefail[hidden]{display:none}
+.done .savefail button{margin-left:4px;padding:0;border:0;border-bottom:1px solid var(--black);background:none;font:inherit;color:var(--black);cursor:pointer}
 .again{margin-top:22px;border:0;background:none;padding:0;text-decoration:underline;font-size:13px;color:var(--grey);cursor:pointer;min-height:44px}
 .foot{margin-top:clamp(12px,2.2svh,20px);padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--grey);line-height:1.7}
 </style>
@@ -307,6 +310,7 @@ button{font:inherit;color:inherit}
     <div class="done" id="done" hidden tabindex="-1">
       <p class="big" id="doneMsg"></p>
       <p class="msg">뜻깊은 자리가 될 수 있도록 정성껏 준비하겠습니다.</p>
+      <p class="savefail" id="saveFail" hidden>신청 내용이 아직 전달되지 않았습니다. <button type="button" id="retry">다시 보내기</button></p>
       <button class="edit" id="again" type="button">신청 내용 수정하기</button>
       <button class="share" id="share" type="button">함께 오시는 분께 초대장 전하기</button>
     </div>
@@ -543,27 +547,46 @@ form.addEventListener("submit", async e => {
   const companions = +compCount.value || 0;
   const payload = { name, phone, companions, message: $("msg").value.trim(), to: guest };
   const send = $("send");
-  send.disabled = true; send.textContent = "보내는 중"; setErr("e-send", "");
-  try {
-    if (CONFIG.endpoint) {
-      const res = await fetch(CONFIG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-      if (!res.ok) throw new Error("저장 실패");
-      const out = await res.json().catch(() => null);      // 시트 쪽에서 실패를 알려 온 경우
-      if (out && out.ok === false) throw new Error("저장 실패");
-    } else {
-      await new Promise(r => setTimeout(r, 500));   // 시안: 실제 저장 없이 완료 화면만 표시
-    }
-    $("doneMsg").innerHTML = escapeHtml(name) + " 님,<br>초대에 응해 주셔서 감사합니다.";
-    $("share").hidden = companions < 1;      // 동행이 있을 때만 초대장 전하기를 보여 준다
-    $("rsvpTitle").hidden = true;
-    send.style.boxShadow = "none"; send.blur();
-    { const box = form.closest(".rsvp"); box.classList.remove("is-form"); box.classList.add("is-done"); }
-    form.hidden = true; $("done").hidden = false; $("done").focus({ preventScroll: true });
-  } catch (err) {
-    setErr("e-send", "잠시 후 다시 시도해 주세요. 계속 안 되면 전화로 알려 주세요.");
-  } finally {
-    send.disabled = false; send.textContent = "신청하기";
+  setErr("e-send", "");
+  // 완료 화면을 바로 보여 주고, 시트 저장은 뒤에서 진행한다 (구글 쪽 응답이 몇 초 걸리기 때문)
+  $("doneMsg").innerHTML = escapeHtml(name) + " 님,<br>초대에 응해 주셔서 감사합니다.";
+  $("share").hidden = companions < 1;      // 동행이 있을 때만 초대장 전하기를 보여 준다
+  $("rsvpTitle").hidden = true; $("saveFail").hidden = true;
+  send.style.boxShadow = "none"; send.blur();
+  { const box = form.closest(".rsvp"); box.classList.remove("is-form"); box.classList.add("is-done"); }
+  form.hidden = true; $("done").hidden = false; $("done").focus({ preventScroll: true });
+  queueSave(payload);
+});
+
+// 시트에 저장: 실패하면 두 번 더 시도하고, 그래도 안 되면 완료 화면에 알린다
+let saving = Promise.resolve(), lastPayload = null;
+async function saveOnce(payload) {
+  if (!CONFIG.endpoint) { await new Promise(r => setTimeout(r, 300)); return true; }   // 주소가 없으면 저장 없이 통과
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(CONFIG.endpoint, { method: "POST", keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+      if (res.ok) {
+        const out = await res.json().catch(() => null);
+        if (!out || out.ok !== false) return true;
+      }
+    } catch (err) {}
+    await new Promise(r => setTimeout(r, 1500));
   }
+  return false;
+}
+function queueSave(payload) {
+  lastPayload = payload;
+  saving = saving.then(() => saveOnce(payload)).then(ok => {
+    if (payload !== lastPayload) return;            // 그 사이 내용을 고쳐 다시 보냈다면 최신 결과만 반영
+    $("saveFail").hidden = ok;
+    $("retry").disabled = false; $("retry").textContent = "다시 보내기";
+  });
+}
+$("retry").addEventListener("click", () => {
+  if (!lastPayload) return;
+  $("retry").disabled = true; $("retry").textContent = "보내는 중";
+  queueSave(lastPayload);
 });
 // ── 함께 오시는 분께 초대장 전하기: 초대장 주소와 소개 카드 그림을 함께 보낸다
 // 프로필 카드에 들어갈 내용 (여기만 고치면 카드가 바뀐다)
