@@ -205,6 +205,9 @@ button{font:inherit;color:inherit}
 .q textarea:focus{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .q .hint2{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--black);letter-spacing:-.03em;word-break:keep-all}
 .q textarea{word-break:keep-all}
+.q .box{position:relative}
+.q .box .ph{position:absolute;left:10px;right:10px;top:calc(clamp(5px,1svh,8px) + clamp(6px,1.1svh,9px) + 2px);margin:0;font-size:min(12.5px,3.3vw);line-height:1.55;color:#A9A59D;letter-spacing:-.03em;word-break:keep-all;pointer-events:none}
+.q .box textarea:not(:placeholder-shown) + .ph{display:none}
 .q textarea::placeholder{color:#A9A59D;font-size:min(14px,3.6vw);letter-spacing:-.03em}
 @media (max-height:600px){.q{margin-top:11px}.q.msg{margin-top:9px}.consent{margin-top:13px}}
 .q.msg{margin-top:clamp(12px,2.3svh,22px)}
@@ -288,8 +291,10 @@ button{font:inherit;color:inherit}
       <p class="with" id="withNote"><span>함께 나누고 싶은 분과 편하게 참석하실 수 있도록 자리를 마련했습니다.</span></p>
       <div class="q msg">
         <label for="msg">남기실 말씀<small>선택</small></label>
-        <textarea id="msg" rows="2" maxlength="300" placeholder="궁금하신 점이나 전하고 싶으신 말씀을 편히 적어주세요."></textarea>
-        <p class="hint2">사전에 남겨주신 질문 중 일부는 질의응답 시간에 소개될 수 있습니다.</p>
+        <div class="box">
+          <textarea id="msg" rows="3" maxlength="300" placeholder=" " aria-describedby="msgHelp"></textarea>
+          <p class="ph" id="msgHelp">궁금하신 점이나 전하고 싶으신 말씀을 편히 적어주세요.<br>사전에 남겨주신 질문 중 일부는 질의응답 시간에 소개될 수 있습니다.</p>
+        </div>
       </div>
       <div class="consent">
         <div class="agree-row">
