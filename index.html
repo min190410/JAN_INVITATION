@@ -548,6 +548,8 @@ form.addEventListener("submit", async e => {
     if (CONFIG.endpoint) {
       const res = await fetch(CONFIG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error("저장 실패");
+      const out = await res.json().catch(() => null);      // 시트 쪽에서 실패를 알려 온 경우
+      if (out && out.ok === false) throw new Error("저장 실패");
     } else {
       await new Promise(r => setTimeout(r, 500));   // 시안: 실제 저장 없이 완료 화면만 표시
     }
