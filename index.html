@@ -695,9 +695,9 @@ const KAKAO = {
 };
 function kakaoReady() {
   try {
-    if (!window.Kakao || !Kakao.Share) return false;
-    if (!Kakao.isInitialized()) Kakao.init(KAKAO.key);
-    return Kakao.isInitialized();
+    if (!window.Kakao) return false;
+    if (!Kakao.isInitialized()) Kakao.init(KAKAO.key);          // 공유 기능(Kakao.Share)은 초기화한 뒤에야 생긴다
+    return Kakao.isInitialized() && !!Kakao.Share;
   } catch (e) { return false; }
 }
 // 프로필 카드를 미리 카카오에 올려 둔다: 버튼을 누르는 순간 바로 친구 선택 화면이 뜨도록
