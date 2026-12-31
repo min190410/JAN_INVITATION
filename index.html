@@ -570,6 +570,7 @@ form.addEventListener("submit", async e => {
   // 완료 화면을 바로 보여 주고, 시트 저장은 뒤에서 진행한다 (구글 쪽 응답이 몇 초 걸리기 때문)
   $("doneMsg").innerHTML = escapeHtml(name) + " 님,<br>초대에 응해 주셔서 감사합니다.";
   $("share").hidden = companions < 1;      // 동행이 있을 때만 초대장 전하기를 보여 준다
+  if (companions >= 1) prepareKakaoCard();
   $("rsvpTitle").hidden = true; $("saveFail").hidden = true;
   send.style.boxShadow = "none"; send.blur();
   { const box = form.closest(".rsvp"); box.classList.remove("is-form"); box.classList.add("is-done"); }
@@ -684,9 +685,49 @@ async function makeCard() {
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   return new File([blob], "정명재 프로필.png", { type: "image/png" });
 }
+// ── 카카오톡 공유 ──
+const KAKAO = {
+  key: "c5361ca60e6e47fbd523bae341da5c63",                 // 카카오 개발자 사이트의 JavaScript 키(등록된 주소에서만 작동)
+  title: "2027년 다정다익 랩 간담회에 초대합니다",
+  description: "현대차증권 영업부 정명재 드림",
+  button: "초대장 보기",
+  fallbackImage: "https://2027-invitation.vercel.app/assets/og.jpg",
+};
+function kakaoReady() {
+  try {
+    if (!window.Kakao || !Kakao.Share) return false;
+    if (!Kakao.isInitialized()) Kakao.init(KAKAO.key);
+    return Kakao.isInitialized();
+  } catch (e) { return false; }
+}
+// 프로필 카드를 미리 카카오에 올려 둔다: 버튼을 누르는 순간 바로 친구 선택 화면이 뜨도록
+let kakaoCard = null, kakaoCardBusy = false;
+async function prepareKakaoCard() {
+  if (kakaoCard || kakaoCardBusy || !kakaoReady()) return;
+  kakaoCardBusy = true;
+  try {
+    const file = await makeCard();
+    const res = await Kakao.Share.uploadImage({ file: [file] });
+    const url = res && res.infos && res.infos.original && res.infos.original.url;
+    if (url) kakaoCard = { url: url.replace(/^http:/, "https:"), width: res.infos.original.width, height: res.infos.original.height };
+  } catch (e) {}
+  kakaoCardBusy = false;
+}
+function shareByKakao(url) {
+  if (!kakaoReady()) return false;
+  try {
+    const link = { mobileWebUrl: url, webUrl: url };
+    const content = { title: KAKAO.title, description: KAKAO.description, imageUrl: kakaoCard ? kakaoCard.url : KAKAO.fallbackImage, link };
+    if (kakaoCard && kakaoCard.width && kakaoCard.height) { content.imageWidth = kakaoCard.width; content.imageHeight = kakaoCard.height; }
+    Kakao.Share.sendDefault({ objectType: "feed", content, buttons: [{ title: KAKAO.button, link }] });
+    return true;
+  } catch (e) { return false; }
+}
+
 async function shareInvite() {
   const btn = $("share");
   const url = location.origin + location.pathname;      // 받는 분 이름이 붙은 주소는 빼고 보낸다
+  if (shareByKakao(url)) return;                        // 카카오톡 공유가 되면 그걸로 끝, 안 되면 아래의 기본 공유 창으로
   const text = "함께 가고 싶은 자리가 있어 초대장을 전합니다.\n" + url;
   btn.disabled = true;
   try {
@@ -712,6 +753,7 @@ $("share").addEventListener("click", shareInvite);
 $("again").addEventListener("click", () => { $("send").style.boxShadow = ""; { const box = form.closest(".rsvp"); box.classList.remove("is-done"); box.classList.add("is-form"); } $("rsvpTitle").hidden = false; $("done").hidden = true; form.hidden = false; $("name").focus(); });
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 </script>
+<script defer src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js" crossorigin="anonymous"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
