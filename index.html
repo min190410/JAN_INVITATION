@@ -389,20 +389,24 @@ async function playOpening() {
     { duration: 640, easing: "cubic-bezier(.1,.55,.3,1)" });
   await wait(90);
 
-  // 3) 편지지가 빠져나오는 동안 봉투가 아래로 가라앉으며 사라진다 (한 동작으로 이어짐)
-  const D = 1150, SINK_AT = .4, N = 24, frames = [];
-  const ease = t => 1 - Math.pow(1 - t, 3) * (1 - t * .0) ;           // 빠르게 출발해 부드럽게 멈춤
+  // 3) 편지지가 빠져나오는 동안 봉투가 아래로 미끄러져 내려가며 사라진다 (한 동작으로 이어짐)
+  //    편지지는 항상 봉투 바닥선까지만 보인다. 봉투가 내려가는 만큼만 편지지 아랫부분이 드러나므로
+  //    봉투 아래로 종이가 뚫고 나와 보이는 순간이 없다.
+  const D = 1150, SINK_AT = .4, SINK_LEN = 620 / D, N = 46, frames = [], sinkFrames = [];
+  const ease = t => 1 - Math.pow(1 - t, 3);                            // 빠르게 출발해 부드럽게 멈춤
   const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const S = Math.max(70, c0 - y0 + 40);                                // 봉투가 내려가는 거리: 편지지 끝을 지나칠 만큼
   for (let i = 0; i <= N; i++) {
-    const t = i / N, e = ease(t), track = Math.max(0, c0 - y0 * e), free = smooth((t - SINK_AT) / .42);
-    frames.push({ transform: `translateY(${y0 * (1 - e)}px)`, clipPath: clip(track + (-70 - track) * free) });
+    const t = i / N, e = ease(t), s = smooth((t - SINK_AT) / SINK_LEN);
+    const tail = smooth((t - SINK_AT - SINK_LEN) / (1 - SINK_AT - SINK_LEN));   // 봉투가 다 사라진 뒤 그림자까지 풀어 줌
+    const c = Math.max(-40, c0 - y0 * e - S * s);
+    frames.push({ transform: `translateY(${y0 * (1 - e)}px)`, clipPath: clip(c + (-70 - c) * tail) });
+    sinkFrames.push({ opacity: 1 - s, transform: `translateY(${S * s}px)` });
   }
   const rise = anim(letter, frames, { duration: D, easing: "linear" });
-  await wait(D * SINK_AT);
-  const sink = [{ opacity: 1, transform: "translateY(0) scale(1)" }, { opacity: 0, transform: "translateY(70px) scale(.97)" }];
-  anim(eback, sink, { duration: 620, easing: "cubic-bezier(.4,0,.6,1)" });
-  anim(efront, sink, { duration: 620, easing: "cubic-bezier(.4,0,.6,1)" });
-  await wait(260);
+  anim(eback, sinkFrames, { duration: D, easing: "linear" });
+  anim(efront, sinkFrames, { duration: D, easing: "linear" });
+  await wait(D * SINK_AT + 260);
   revealText();                       // 봉투가 사라지는 동안 편지 내용이 떠오름
   await rise;
 }
